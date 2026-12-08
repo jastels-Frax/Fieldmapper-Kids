@@ -7,7 +7,7 @@
  * previews a choice by putting the same tokens on a small sample. Stored on
  * the Profile; absence of any field is the default. Pure.
  */
-export type ThemeId = 'journal' | 'forest' | 'ocean' | 'sunset' | 'berry' | 'candy' | 'autumn' | 'jungle' | 'night' | 'space' | 'snow';
+export type ThemeId = 'ozone' | 'journal' | 'forest' | 'ocean' | 'sunset' | 'berry' | 'candy' | 'autumn' | 'jungle' | 'night' | 'space' | 'snow';
 export type ButtonStyleId = 'bubbly' | 'sticker' | 'flat' | 'jelly' | 'outline' | 'pixel' | 'pop';
 export type PatternId = 'plain' | 'dots' | 'stripes' | 'grid' | 'waves' | 'stars' | 'leaves';
 export type HeaderId = 'solid' | 'rainbow' | 'stripes' | 'soft';
@@ -30,12 +30,13 @@ export interface Look {
 }
 
 /**
- * What an explorer gets until they choose: the Field Journal, in its Storybook letters. Absence is
- * this, so a profile that never opened My look follows it; one that did keeps exactly what it chose.
+ * What an explorer gets until they choose: OZONE, the colours of Fraxinus OZONE (3.0; it was the Field Journal
+ * before). Absence is this, so a profile that never chose a theme follows it; one that did keeps exactly what
+ * it chose.
  */
 export const DEFAULT_LOOK: Look = {
-  theme: 'journal', buttons: 'bubbly', pattern: 'plain', header: 'solid', pins: 'drop', party: 'confetti',
-  text: 'normal', font: 'storybook', motion: 'lively',
+  theme: 'ozone', buttons: 'bubbly', pattern: 'plain', header: 'solid', pins: 'drop', party: 'confetti',
+  text: 'normal', font: 'rounded', motion: 'lively',
 };
 
 /**
@@ -61,6 +62,7 @@ export interface Choice<T extends string> {
  * `suggestedFont` is offered with it).
  */
 export const THEMES: (Choice<ThemeId> & { swatch: [string, string, string]; bar: string; dark?: boolean; art?: boolean; suggestedFont?: FontId })[] = [
+  { id: 'ozone', emoji: '🌄', label: 'OZONE', hint: 'Teal hills and a rising sun', swatch: ['#eef7f5', '#12758c', '#f47b20'], bar: '#0b5160' },
   { id: 'journal', emoji: '📜', label: 'Field Journal', hint: 'A storybook, with Scout the Survey Squirrel', swatch: ['#ecdfbf', '#5e6d38', '#c4652a'], bar: '#4a3826', art: true, suggestedFont: 'storybook' },
   { id: 'forest', emoji: '🌲', label: 'Forest', hint: 'Green and sunny', swatch: ['#fff9db', '#2f9e44', '#f76707'], bar: '#2f9e44' },
   { id: 'ocean', emoji: '🌊', label: 'Ocean', hint: 'Blue like the sea', swatch: ['#e7f5ff', '#1971c2', '#f59f00'], bar: '#1971c2' },
@@ -163,6 +165,8 @@ export function normalizeLook(raw: unknown): Look {
   const r = { ...(raw && typeof raw === 'object' ? raw : {}) } as Record<string, unknown>;
   // Withdrawn ids fold onto their nearest successor, for ever: they sit in stored profiles.
   if (r.buttons === 'blocky') r.buttons = 'pixel';
+  // A Field Journal chosen while it was the default look stored no letters: they were its Storybook ones.
+  if (r.theme === 'journal' && r.font == null) r.font = 'storybook';
   const out = {} as Record<keyof Look, string>;
   for (const k of LOOK_KEYS) out[k] = pickOr(r[k], CHOICES[k] as Choice<string>[], DEFAULT_LOOK[k]);
   return out as unknown as Look;
@@ -204,6 +208,11 @@ export function withTheme(l: Look, theme: ThemeId): Look {
 
 export function themeBar(t: ThemeId): string {
   return (THEMES.find(x => x.id === t) ?? THEMES[0]).bar;
+}
+
+/** The looks Scout the Survey Squirrel guides in: OZONE (the default) and the Field Journal, the two his logo fronts. */
+export function scoutGuides(t: ThemeId): boolean {
+  return t === 'ozone' || t === 'journal';
 }
 
 /** One of everything, at random — "Surprise me!". Text size and motion are left as they were: those are needs, not fun. */

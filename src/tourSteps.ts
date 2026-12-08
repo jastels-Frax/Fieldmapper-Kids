@@ -45,7 +45,7 @@ export const TOUR: TourStep[] = [
   { id: 'photo', rev: 1, speaker: 'guide', target: '.photo-btn',
     title: 'Photo spots', body: 'Take a picture of a view. Come back another day and take it again, to see what changed!' },
   { id: 'path', rev: 1, speaker: 'guide', target: '.path-btn',
-    title: 'Record my path', body: 'Tap Path and go for a walk. Scout draws where you went. Tap Stop when you are done.' },
+    title: 'Record my path', body: 'Tap Path and go for a walk. OZONE Kids draws where you went. Tap Stop when you are done.' },
   { id: 'finds', rev: 1, speaker: 'squirrel', target: '.finds-btn', ifMissing: 'centre',
     title: 'Your sticker book', body: 'I am Acorn! Every find you save goes in 📖 My Finds, your sticker book. Tap a find to see it again.' },
   { id: 'facts', rev: 1, speaker: 'owl', target: null,
@@ -88,7 +88,7 @@ export function markSeen(seen: SeenMap, shown: readonly TourStep[]): SeenMap {
 export function introFor(steps: readonly TourStep[], seen: SeenMap, guide: string, name: string): { title: string; body: string } {
   const who = name.trim() || 'explorer';
   if (!tourStarted(steps, seen)) {
-    return { title: `Hi ${who}! I am ${guide}.`, body: 'Let me show you around Scout, with a little help from my friends. You can skip any time.' };
+    return { title: `Hi ${who}! I am ${guide}.`, body: 'Let me show you around OZONE Kids, with a little help from my friends. You can skip any time.' };
   }
   return { title: 'Some things are new!', body: `${guide} will show you what changed since last time.` };
 }

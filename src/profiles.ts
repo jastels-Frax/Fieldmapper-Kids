@@ -208,7 +208,7 @@ function profileForm(p: Profile, opts: { showMode: boolean; lockMode?: (to: Mode
   wrap.append(
     h('h2', { class: 'section-title' }, 'My guide'),
     h('p', { class: 'hint' }, journalGuideOn()
-      ? 'In the Field Journal look, Scout the Survey Squirrel is your guide. Your pick here comes back with any other look.'
+      ? 'In the OZONE and Field Journal looks, Scout the Survey Squirrel is your guide. Your pick here comes back with any other look.'
       : 'Your guide goes everywhere with you and reads everything aloud.'),
     guides,
     h('label', { class: 'field' }, h('span', {}, '🏷️ Give your guide a new name (if you like)'), gname),

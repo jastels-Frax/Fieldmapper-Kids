@@ -1,9 +1,37 @@
 # Changelog
 
-Scout's versions, newest first. The version lives in `package.json`; `src/releaseNotes.ts` carries the same
+OZONE for Kids' versions, newest first (the app was called Scout before 3.0.0; older entries keep that name). The version lives in `package.json`; `src/releaseNotes.ts` carries the same
 releases in words for the family (shown as "What's new" on the opening screen), and `test/releaseNotes.test.ts`
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
+
+## 3.0.0 — 2026-12-08
+
+- **Scout is now OZONE for Kids**, the children's edition of Fraxinus OZONE. The name changed everywhere a family
+  sees it: the page title, the home-screen name ("OZONE Kids": iOS cuts a label at about 12 characters), the PWA
+  manifest, the opening and welcome screens, How to use, the grown-up corner, the tour and the export README. In
+  running text the app is "OZONE Kids"; read aloud it is said "Ozone" (`speech.ts`), since some voices spell out
+  capitals. **Scout the Survey Squirrel keeps his name**, and nothing stored was renamed: the database is still
+  `FieldMapperKids`, the keys still `scout.*`, the repo and package still `fieldmapper-kids`, so nobody's finds
+  are orphaned. Release notes before this one still say Scout.
+- **A new logo** (`logos.ts`, pure, tested), two variants: `ozone` — Scout in OZONE's sun-and-hills badge over the
+  OZONE wordmark, with the wordmark's lime dot drawn as an acorn — and `journal`, a paper label in OZONE ink for
+  the Field Journal look. Scout is drawn flat for it, in the acorn-cap helmet and orange field vest of the
+  storybook. The lettering is outlines (`logoPaths.ts`: the wordmark traced from OZONE's own, the subtitle in
+  Montserrat, "for Kids" in Fredoka), so it draws the same on every device with no web font. The three old Scout
+  logos (Field Notes, Trail Badge, Playful) are gone.
+- **The subtitle follows the age tier** (`subtitleFor`): "Environmental Adventures", and "Environmental
+  Observations" for a Surveyor.
+- **New icons**, written from the badge by `node scripts/gen-icons.mjs` so the icon and the opening screen cannot
+  show two Scouts (a test holds the SVG icons to the badge).
+- **OZONE is the default look** (`look.ts` `DEFAULT_LOOK`): a palette theme in OZONE's teal with the vest's orange
+  and the wordmark's lime, in Round letters. An explorer who never chose a theme moves to it; the **Field Journal
+  stays** as a choice, and one stored without letters keeps its Storybook ones. Scout guides in both looks
+  (`scoutGuides`), so explorers on the default keep the guide they had.
+- **A fourth age tier, Surveyor (13 and up)** (`tiers.ts`, docs/AGE_TIERS.md §10): recorded and chosen like the
+  others. Until its own phases are built it works as a Naturalist does, with every map tool, Plain letters, Flat
+  buttons and Calm motion to start.
+- `docs/AGE_TIERS.md`: the status brought up to date, and the plan for the teen tier, backup and restore.
 
 ## 2.20.0 — 2026-11-12
 

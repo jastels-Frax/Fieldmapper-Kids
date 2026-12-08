@@ -29,11 +29,11 @@ export default defineConfig({
       // main.ts registers ./sw.js itself.
       injectRegister: false,
       manifest: {
-        name: 'Scout',
-        short_name: 'Scout',
-        description: 'Explore and collect the world around you.',
-        theme_color: '#4a3826',
-        background_color: '#ecdfbf',
+        name: 'OZONE for Kids',
+        short_name: 'OZONE Kids',
+        description: 'Environmental adventures: explore outdoors and save what you find on a map.',
+        theme_color: '#0b5160',
+        background_color: '#eef7f5',
         display: 'standalone',
         // Any way up: a tablet on a desk is often on its side, and a locked app cannot be turned for a better view.
         orientation: 'any',

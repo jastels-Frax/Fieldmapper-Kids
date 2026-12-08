@@ -21,8 +21,8 @@
     again.addEventListener('click', function () { location.reload(); });
     box.append(
       el('div', 'font-size:64px', '🧭'),
-      el('h1', 'margin:8px 0', 'Scout could not start'),
-      el('p', '', own ? 'Tap Try again. If it happens again, close Scout and open it again. Your finds are safe.' : 'Ask a grown-up to try again in a minute.'),
+      el('h1', 'margin:8px 0', 'OZONE for Kids could not start'),
+      el('p', '', own ? 'Tap Try again. If it happens again, close OZONE Kids and open it again. Your finds are safe.' : 'Ask a grown-up to try again in a minute.'),
       el('p', 'font-size:14px;color:#495057', own ? 'What went wrong: ' + why : 'For whoever published this page: ' + why),
       again);
     d.appendChild(box);

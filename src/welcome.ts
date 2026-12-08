@@ -6,6 +6,14 @@ import { buddySays } from './buddyView.ts';
 import { MODE_INFO, newProfile, tierPicker, welcomeForm } from './profiles.ts';
 import { TIERS, tierOf } from './tiers.ts';
 import { GUIDE_INFO, activeGuide, guideName } from './guides.ts';
+import { badgeSvg } from './logos.ts';
+
+/** The app's badge (our own constant SVG, the one kind of innerHTML this app allows). */
+function badge(): HTMLElement {
+  const el = h('div', { class: 'welcome-logo', 'aria-hidden': 'true' });
+  el.innerHTML = badgeSvg('wl');
+  return el;
+}
 
 /**
  * First launch: who is exploring, how, and with which guide. Resolves with the first explorer and whether the
@@ -23,9 +31,9 @@ export function welcome(): Promise<{ profile: Profile; readAloud: boolean }> {
     // 1. The age tier: it suggests the starting mode and look (both changeable later).
     const stepTier = () => {
       card.replaceChildren(
-        h('div', { class: 'welcome-logo' }, '🧭'),
-        h('h1', {}, 'Scout'),
-        h('p', { class: 'welcome-tag' }, 'Explore, find and collect the world around you'),
+        badge(),
+        h('h1', {}, 'OZONE for Kids'),
+        h('p', { class: 'welcome-tag' }, 'Environmental adventures: explore, find and collect the world around you'),
         h('p', { class: 'welcome-sub' }, 'Hello grown-up! How old is the explorer?'),
         tierPicker(p.tier ?? null, t => {
           const tier = tierOf(t);
@@ -81,7 +89,7 @@ export function welcome(): Promise<{ profile: Profile; readAloud: boolean }> {
       card.replaceChildren(
         buddySays(p.guide, { text: `Ready, ${p.name}? I am ${g}. Let's explore!`, pose: 'excited' }, { quiet: true, big: true }),
         h('p', { class: 'welcome-sub' }, 'The map needs to know where you are. Your phone will ask: tap "Allow".'),
-        h('p', { class: 'hint' }, 'Your location, photos and voice notes stay on this device: Scout uploads nothing. The map pictures come from the internet.'),
+        h('p', { class: 'hint' }, 'Your location, photos and voice notes stay on this device: OZONE Kids uploads nothing. The map pictures come from the internet.'),
         h('button', { class: 'big-btn', onclick: () => { root.remove(); resolve({ profile: p, readAloud: readsAloud() }); } }, "🚀 Let's explore!"),
         h('button', { class: 'text-btn', onclick: stepMe }, labelled('Back', 'back', 'before')),
       );

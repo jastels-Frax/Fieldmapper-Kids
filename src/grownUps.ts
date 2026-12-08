@@ -86,7 +86,7 @@ export function openGrownUps(host: GrownUpHost): void {
         // Hearing a cloud voice sends the sample sentence only; no child's words.
         h('button', { class: 'round-btn small', 'aria-label': `Hear ${v.name}`, onclick: () => preview(sample, v) }, '▶️'),
         h('button', { class: 'round-btn small', 'aria-label': `Use ${v.name}`, onclick: async () => {
-          if (isCloudVoice(v) && !(await askYesNo(`${v.name} reads over the internet: every word Scout reads aloud, the explorers' names among them, goes to the company that runs it. Use it anyway?`, '☁️ Use it', '🔒 Keep a device voice'))) return;
+          if (isCloudVoice(v) && !(await askYesNo(`${v.name} reads over the internet: every word OZONE Kids reads aloud, the explorers' names among them, goes to the company that runs it. Use it anyway?`, '☁️ Use it', '🔒 Keep a device voice'))) return;
           s.voiceURI = v.voiceURI; s.voiceCloudOk = isCloudVoice(v) || undefined; await save(); paintVoices();
         } }, s.voiceURI === v.voiceURI ? '✅' : '○'))),
       list.length ? h('span') : h('p', { class: 'hint' }, 'This device has no English speech voices installed.'),
@@ -106,7 +106,7 @@ export function openGrownUps(host: GrownUpHost): void {
       // Scout's own names (builtIns.ts), one row per set, said plainly as compiled for Scout rather than a published list.
       ...SET_ORDER.map(o => h('div', { class: 'maker-row' }, h('span', { class: 'hunt-item-emoji' }, SET_WORDS[o].emoji),
         h('span', { class: 'maker-text' }, h('strong', {}, `${SET_WORDS[o].list} (built in)`), h('br'),
-          h('span', { class: 'hint' }, `${BUILT_IN.filter(sp => sp.o === o).length} everyday names, compiled for Scout (not from a published list)`)))),
+          h('span', { class: 'hint' }, `${BUILT_IN.filter(sp => sp.o === o).length} everyday names, compiled for OZONE for Kids (not from a published list)`)))),
       ...imported.map(l => h('div', { class: 'maker-row' }, h('span', { class: 'hunt-item-emoji' }, '📄'),
         h('span', { class: 'maker-text' }, h('strong', {}, l.name), h('br'), h('span', { class: 'hint' }, `${l.species.length.toLocaleString()} species · imported ${l.importedAt.slice(0, 10)}`)),
         h('button', { class: 'round-btn small', 'aria-label': `Remove ${l.name}`, onclick: async () => {
@@ -115,7 +115,7 @@ export function openGrownUps(host: GrownUpHost): void {
           invalidateSpecies();
           void paintLists();
         } }, icon('close')))),
-      h('p', { class: 'hint' }, `${list.filter(sp => !sp.o).length.toLocaleString()} species to choose from in all, and ${list.filter(sp => sp.o).length} of Scout's own names.`),
+      h('p', { class: 'hint' }, `${list.filter(sp => !sp.o).length.toLocaleString()} species to choose from in all, and ${list.filter(sp => sp.o).length} of OZONE Kids' own names.`),
     );
   };
   void paintLists();
@@ -199,10 +199,10 @@ export function openGrownUps(host: GrownUpHost): void {
     toggle('pathRecording', '👣 Show the Record my path button'),
     toggle('walksOnMap', '🟣 Show saved paths on the map'),
     toggle('keepAwake', '💡 Keep the screen on while a path records'),
-    toggle('wakeLock', '💡 Keep the screen on whenever Scout is open (also on the 🗺️ Map card)'),
-    h('p', { class: 'hint' }, 'Phones and tablets stop reading the GPS when the screen goes off, so a path only records while Scout is open on the screen. Keeping the screen on uses more battery. Paths stay on this device like everything else.'),
+    toggle('wakeLock', '💡 Keep the screen on whenever OZONE Kids is open (also on the 🗺️ Map card)'),
+    h('p', { class: 'hint' }, 'Phones and tablets stop reading the GPS when the screen goes off, so a path only records while OZONE Kids is open on the screen. Keeping the screen on uses more battery. Paths stay on this device like everything else.'),
     h('h2', { class: 'section-title' }, 'Voice'),
-    h('p', { class: 'hint' }, 'Scout reads aloud with the voices built into this device, so the words are not sent anywhere. Some browsers also list voices that work over the internet (marked ☁️): Scout never uses one unless you pick it here. Tap ▶️ to hear one. For more natural voices, download an "Enhanced" or "Premium" English voice in the device settings (iPhone/iPad: Settings › Accessibility › Spoken Content › Voices; Android: Settings › Text-to-speech › Google › Install voice data), then come back here.'),
+    h('p', { class: 'hint' }, 'OZONE Kids reads aloud with the voices built into this device, so the words are not sent anywhere. Some browsers also list voices that work over the internet (marked ☁️): OZONE Kids never uses one unless you pick it here. Tap ▶️ to hear one. For more natural voices, download an "Enhanced" or "Premium" English voice in the device settings (iPhone/iPad: Settings › Accessibility › Spoken Content › Voices; Android: Settings › Text-to-speech › Google › Install voice data), then come back here.'),
     voiceList,
     h('h2', { class: 'section-title' }, 'Species lists'),
     h('p', { class: 'hint' }, 'Explorers can name what they found from these lists. Add another Field Mapper species file (db-….json, e.g. another province) or a CSV of common name, scientific name, taxon.'),
@@ -213,10 +213,10 @@ export function openGrownUps(host: GrownUpHost): void {
     storage, exportNote, roughRow, exportBtn, wipe,
     h('h2', { class: 'section-title' }, 'Privacy'),
     h('p', { class: 'hint' },
-      'Everything stays on this device: explorers, finds, photos, voices, location, walks and recorded paths. There is no account and Scout uploads nothing. ' +
+      'Everything stays on this device: explorers, finds, photos, voices, location, walks and recorded paths. There is no account and OZONE Kids uploads nothing. ' +
       'The map pictures come from OpenFreeMap (OpenStreetMap data) and, for satellite views, Esri World Imagery; those services see the device\'s internet address and which part of the map is being looked at (around the explorer while the map follows them), as any web map does. ' +
       'Uninstalling the app or clearing the browser\'s site data deletes the finds, so save a file now and then.'),
-    h('p', { class: 'hint' }, `Scout ${__APP_VERSION__} · made by Fraxinus`),
+    h('p', { class: 'hint' }, `OZONE for Kids ${__APP_VERSION__} · made by Fraxinus`),
     h('div', { class: 'ask-row' },
       h('button', { class: 'big-btn soft', onclick: () => openHelp(host.profiles.active()?.guide ?? 'frog') }, '❓ How to use'),
       h('button', { class: 'big-btn soft', onclick: () => { const me = host.profiles.active(); if (me) openWhatsNew(me); } }, "✨ What's new")),

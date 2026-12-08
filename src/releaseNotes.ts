@@ -1,5 +1,5 @@
 /**
- * Scout's versions, newest first: what each one brought, in words for the family (CHANGELOG.md has the detail).
+ * The app's versions, newest first (it was called Scout before 3.0.0, and the older notes still say so): what each one brought, in words for the family (CHANGELOG.md has the detail).
  * The newest entry is the version package.json carries — a test holds the two together, so a release cannot ship
  * with the app saying an old number. Pure.
  */
@@ -11,6 +11,15 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: '3.0.0', date: '2026-12-08', title: 'Scout is now OZONE for Kids',
+    notes: [
+      '🌄 A new name: Scout is now OZONE for Kids. Everything you saved is still here.',
+      '🐿️ A new logo, with Scout the Survey Squirrel in his acorn hat and orange field vest.',
+      '🎨 A new look called OZONE, in teal and green. Liked the storybook? Pick Field Journal in My look.',
+      '📐 A new age for teenagers, called Surveyor.',
+    ],
+  },
   {
     version: '2.20.0', date: '2026-11-12', title: 'Everyday names',
     notes: ['🐞 Type the name you know: "ladybug", "groundhog", "starfish" or "butterfly" finds what it stands for.'],

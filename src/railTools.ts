@@ -41,6 +41,7 @@ export const TIER_TOOLS: Record<TierId, ToolId[]> = {
   sprout: ['me', 'badges', 'draw', 'hunts', 'done'],
   explorer: ['me', 'map', 'badges', 'draw', 'path', 'hunts', 'done'],
   naturalist: ['me', 'map', 'badges', 'draw', 'measure', 'path', 'hunts', 'done'],
+  surveyor: ['me', 'map', 'badges', 'draw', 'measure', 'path', 'hunts', 'done'],
 };
 
 /** An explorer's button choices, as their profile stores them. */

@@ -1,7 +1,7 @@
 {
   "name": "fieldmapper-kids",
-  "version": "2.20.0",
-  "description": "Scout by Fraxinus - a child-friendly app for exploring and observing the world around you",
+  "version": "3.0.0",
+  "description": "OZONE for Kids by Fraxinus (formerly Scout) - a child-friendly app for exploring and observing the world around you",
   "private": true,
   "type": "module",
   "scripts": {

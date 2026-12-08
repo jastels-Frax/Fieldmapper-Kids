@@ -553,7 +553,8 @@ textarea.text-in { resize: vertical; }
 .welcome { position: fixed; inset: 0; z-index: 80; background: radial-gradient(circle at 50% 0%, var(--good-soft), var(--bg) 65%); overflow-y: auto; padding: calc(24px + var(--safe-t)) 16px 32px; }
 .welcome-card { max-width: 520px; margin: 0 auto; text-align: center; }
 .welcome-card h1 { font-size: 30px; font-weight: 900; margin: 6px 0 10px; }
-.welcome-logo { font-size: 84px; line-height: 1.1; }
+.welcome-logo { width: 132px; margin: 0 auto; line-height: 0; }
+.welcome-logo svg { width: 100%; height: auto; display: block; }
 .welcome-sub { font-size: 19px; font-weight: 700; }
 .welcome-tag { font-size: 17px; font-weight: 800; color: var(--green-dark); margin: -4px 0 14px; }
 .welcome .avatar-row { justify-content: center; margin: 12px 0; }
@@ -747,6 +748,13 @@ body.picking .sheet, body.picking .top-bar, body.picking .bottom-bar, body.picki
 
 /* ════ LOOKS: the explorer's own colours, buttons, text, font and motion (look.ts) ════
    Each block only re-points tokens. Forest + Bubbly + Normal + Round + Lively is :root. */
+/* OZONE, the default: Fraxinus OZONE's teal, with the orange of Scout's field vest and the wordmark's lime. */
+html[data-theme="ozone"] {
+  --bg: #eef7f5; --ink: #10292f; --soft-ink: #41585d; --line: #082f38;
+  --green: #12758c; --green-dark: #0b5160; --orange: #e8590c; --yellow: #c3d941;
+  --good-soft: #d2ece6; --pick-soft: #eef5c2; --cool-soft: #dceff6; --muted-soft: #e9f0ef; --warm-soft: #ffeedd;
+  --shadow: 0 4px 0 rgba(8, 47, 56, 0.9); --scrim: rgba(8, 47, 56, 0.55);
+}
 html[data-theme="ocean"] {
   --bg: #e7f5ff; --green: #1971c2; --green-dark: #0b4f8a; --orange: #f59f00; --yellow: #ffd43b;
   --good-soft: #d0ebff; --pick-soft: #fff3bf; --cool-soft: #e3fafc; --warm-soft: #fff9db;
@@ -1175,7 +1183,7 @@ html .map-avatar-pick .mode-card strong { font-size: 15px; }
 .launch.leaving { opacity: 0; transform: translateY(-16px); transition: opacity 0.25s, transform 0.25s; }
 .launch-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 .launch-logo { width: min(320px, 82%); margin: 0 auto; }
-.launch-logo svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.18)); }
+.launch-logo svg { width: 100%; height: auto; display: block; } /* no drop shadow: it doubles the wordmark's thin letters */
 .launch-welcome { position: relative; }
 .launch-crew { display: flex; justify-content: flex-end; gap: 2px; margin-bottom: -18px; padding-right: 8px; }
 .launch-peek { width: 46px; height: 46px; }

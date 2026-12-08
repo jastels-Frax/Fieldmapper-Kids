@@ -61,7 +61,7 @@ test('surprise me changes the fun switches and keeps the needs', () => {
   }
 });
 
-import { withTheme } from '../src/look.ts';
+import { withTheme, scoutGuides, lockedBy, THEMES } from '../src/look.ts';
 
 test('the Field Journal draws its own buttons and title strip, and gives the picks back after', () => {
   const picked = { ...DEFAULT_LOOK, buttons: 'sticker', header: 'rainbow', pattern: 'dots' } as Look;
@@ -84,10 +84,19 @@ test('the Field Journal brings storybook letters, but never over letters an expl
   assert.equal(withTheme({ ...DEFAULT_LOOK, font: 'chunky' }, 'forest').font, 'chunky');
 });
 
-test('the Field Journal is the default look, and a chosen look is kept', () => {
-  assert.equal(normalizeLook(undefined).theme, 'journal');
-  assert.equal(normalizeLook(undefined).font, 'storybook');
+test('OZONE is the default look, and a chosen look is kept', () => {
+  assert.equal(normalizeLook(undefined).theme, 'ozone');
+  assert.equal(normalizeLook(undefined).font, 'rounded');
   assert.equal(normalizeLook({ theme: 'forest', font: 'rounded' }).theme, 'forest');
+  // A Field Journal stored while it was the default carried no letters of its own: they stay Storybook.
+  assert.deepEqual(normalizeLook({ theme: 'journal' }), { ...DEFAULT_LOOK, theme: 'journal', font: 'storybook' });
+  assert.equal(normalizeLook({ theme: 'journal', font: 'easy' }).font, 'easy');
+  assert.equal(withTheme(DEFAULT_LOOK, 'journal').font, 'storybook', 'choosing the journal from the default brings its letters');
+});
+
+test('Scout guides in the two looks his logo fronts, and nowhere else', () => {
+  assert.deepEqual(THEMES.filter(t => scoutGuides(t.id)).map(t => t.id), ['ozone', 'journal']);
+  assert.deepEqual(lockedBy('ozone'), [], 'OZONE is a palette: every other switch still works');
 });
 
 test('every Field Journal plate the stylesheet names is in the repo', () => {
@@ -102,7 +111,7 @@ import { TIERS, tierOf, MODE_WORDS } from '../src/tiers.ts';
 test('tiers: absence reads as Explorer, and every default look is valid', () => {
   assert.equal(tierOf(undefined).id, 'explorer');
   assert.equal(tierOf('dragon').id, 'explorer');
-  assert.deepEqual(TIERS.map(t => t.id), ['sprout', 'explorer', 'naturalist']);
+  assert.deepEqual(TIERS.map(t => t.id), ['sprout', 'explorer', 'naturalist', 'surveyor']);
   for (const t of TIERS) assert.deepEqual(normalizeLook(t.defaultLook), { ...DEFAULT_LOOK, ...t.defaultLook });
   assert.equal(TIERS[0].defaultMode, 'together');
   assert.notEqual(MODE_WORDS.explorer.title, 'Explorer');

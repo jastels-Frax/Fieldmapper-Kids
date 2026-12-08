@@ -1,6 +1,6 @@
-# Age tiers: Sprout · Explorer · Naturalist
+# Age tiers: Sprout · Explorer · Naturalist · Surveyor
 
-**Status: Phase 1 built** (the tier on the explorer's card, the welcome asks for it, modes renamed); phases 2–5 planned. Scout grows with the child: the same app, the same finds, but what it asks,
+**Status (3.0.0):** Phase 1 is built. Of Phase 2, the Sprout's three-screen capture and the first species drawings are built; of Phase 3, the measure tool. The teen tier, **Surveyor**, is recorded and chosen (§10). Everything else in phases 2–5 is planned. Scout grows with the child: the same app, the same finds, but what it asks,
 how it says it and which tools it offers change as they get older — the way a family of nature
 magazines moves a reader from pictures to field notes.
 
@@ -110,3 +110,38 @@ the species step, on the find page, and as a find's picture when it has none.
   look) and on the explorer's card (changing it asks for a grown-up). The tier shows on the explorer's card
   and in the Grown-up corner, and is stamped as `data-tier` on `<html>` for the later phases. Changing the tier
   later does not change the explorer's look or mode; those are theirs.
+
+## 10. Surveyor: the teen tier (added in 3.0.0)
+
+About 13 and up. Closer to the full Fraxinus OZONE, still simplified, still with no account and nothing uploaded.
+The same finds and the same device: a Naturalist who moves up keeps their whole book.
+
+**Built (3.0.0):** the tier in `tiers.ts` (`surveyor`), chosen in the welcome and on the explorer's card. It starts
+with Plain letters, Flat buttons and Calm motion, has every map tool, and shows "Environmental Observations" under
+the logo where the other tiers show "Environmental Adventures". In everything else it works as a Naturalist does.
+
+**Planned, in this order** (each builds on the Naturalist work, so that comes first):
+
+| Step | What |
+|---|---|
+| S1 | The data sheet as the main view of finds (a table: sort, filter), shared with the Naturalist |
+| S2 | Coordinates (latitude/longitude and UTM) and GPS accuracy on every record; scientific names, ranks and Species at Risk statuses shown plainly |
+| S3 | Their own record types: a child-sized version of OZONE's feature templates (a name, a colour, a few fields) |
+| S4 | Survey methods: a timed point count, a transect walk, repeat-visit plots (built on photo spots and the path recorder) |
+| S5 | Map layers: contours or a hillshade, and a GeoJSON or KML file brought in (a school's study area) |
+| S6 | An export a GIS opens: finds with every attribute, for the full OZONE or QGIS. A file, never a connection |
+
+**Kept out:** accounts, sync, any request to OZONE's backend; wetland delineation, WESP-AC, reports and the
+analysis toolbox, which stay in OZONE.
+
+**Decisions still open** (the project owner's):
+
+1. The grown-up gate for a Surveyor: proposed, deletes and export of their own records without it, device-wide
+   settings still behind it.
+2. Whether Scout guides a Surveyor all the time or only now and then, and whether the crew and confetti show.
+3. Home use or a class: a teacher gathering 25 students' data into one file is a different export.
+
+## 11. Next, outside the tiers
+
+**Backup and restore.** Export exists; nothing reads a backup back, so a lost or replaced tablet loses a child's
+book and badges. Planned: a restore from the export zip, offline, behind the grown-up gate, with no account.

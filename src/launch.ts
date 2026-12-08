@@ -5,7 +5,7 @@ import { sounds } from './sound.ts';
 import { guideFigure, buddySays, nameOf } from './buddyView.ts';
 import { activeGuide, GUIDES } from './guides.ts';
 import { profileFace } from './profiles.ts';
-import { LOGOS, logoFor } from './logos.ts';
+import { LOGOS, logoFor, subtitleFor } from './logos.ts';
 import { normalizeLook } from './look.ts';
 import { CURRENT, RELEASES } from './releaseNotes.ts';
 
@@ -30,12 +30,12 @@ export interface LaunchHost {
  */
 export function openLaunch(host: LaunchHost): Promise<void> {
   return new Promise(resolve => {
-    const root = h('div', { class: 'launch', role: 'dialog', 'aria-label': 'Scout' });
+    const root = h('div', { class: 'launch', role: 'dialog', 'aria-label': 'OZONE for Kids' });
     const paint = () => {
       const me = host.active();
       const guide = activeGuide(me.guide);
       const logo = h('div', { class: 'launch-logo' });
-      logo.innerHTML = LOGOS[logoFor(normalizeLook(me.look).theme)].svg;
+      logo.innerHTML = LOGOS[logoFor(normalizeLook(me.look).theme)].svg(subtitleFor(me.tier));
       // The guide in front, a few of the crew peeking in behind (never the guide twice).
       const crew = GUIDES.filter(g => g !== me.guide).slice(0, 3);
       const welcome = h('div', { class: 'launch-welcome' },
@@ -69,7 +69,7 @@ export function openLaunch(host: LaunchHost): Promise<void> {
           tile('🔧', 'My buttons', host.openButtons),
           tile('❓', 'How to use', host.openHelp),
           tile('🔒', 'Grown-ups', host.openGrownUps)),
-        h('button', { class: 'text-btn launch-version', onclick: () => openWhatsNew(me) }, `Scout ${CURRENT.version} · ✨ What's new`),
+        h('button', { class: 'text-btn launch-version', onclick: () => openWhatsNew(me) }, `OZONE for Kids ${CURRENT.version} · ✨ What's new`),
       ));
     };
     const start = () => {
@@ -86,14 +86,14 @@ export function openLaunch(host: LaunchHost): Promise<void> {
     window.addEventListener('scout-profiles-changed', paint);
     paint();
     document.body.append(root);
-    say(`Welcome to Scout! ${nameOf(activeGuide(host.active().guide))} is ready to explore.`);
+    say(`Welcome to OZONE for Kids! ${nameOf(activeGuide(host.active().guide))} is ready to explore.`);
   });
 }
 
 /** Every version, newest first, in the family's words. */
 export function openWhatsNew(me: Profile): void {
   const { body } = openSheet({ title: "What's new", emoji: '✨', className: 'help' });
-  body.append(buddySays(me.guide, { text: `This is Scout ${CURRENT.version}! Here is what's new.`, pose: 'excited' }));
+  body.append(buddySays(me.guide, { text: `This is OZONE for Kids ${CURRENT.version}! Here is what's new.`, pose: 'excited' }));
   for (const r of RELEASES) {
     body.append(h('div', { class: 'help-part release' },
       h('h3', {}, `${r.title} · ${r.version}`), h('p', { class: 'hint' }, r.date),

@@ -87,7 +87,9 @@ function utter(text: string, v: SpeechSynthesisVoice | null, pitch = 1, rate = 0
   s.speak(u);
 }
 
-function speakAs(text: string, who: GuideId): void {
+function speakAs(written: string, who: GuideId): void {
+  // Some voices spell a word in capitals out letter by letter: the name is said "Ozone".
+  const text = written.replace(/\bOZONE\b/g, 'Ozone');
   if (mode === 'one') { utter(text, voice); return; }
   const c = CHARACTER_VOICES[who];
   utter(text, characterVoice(who), c.pitch, c.rate * 0.97);

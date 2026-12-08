@@ -80,7 +80,7 @@ export function openLook(profile: Profile, save: (p: Profile) => Promise<Profile
   const paint = () => {
     const top = body.scrollTop;
     body.replaceChildren(
-      buddySays(profile.guide, { text: 'Make Scout look just the way you like! Tap to try.', pose: 'excited' }, { quiet: true }),
+      buddySays(profile.guide, { text: 'Make OZONE Kids look just the way you like! Tap to try.', pose: 'excited' }, { quiet: true }),
       h('button', { class: 'big-btn', onclick: () => {
         const next = surpriseLook(look);
         confetti([], next.party);
@@ -98,5 +98,5 @@ export function openLook(profile: Profile, save: (p: Profile) => Promise<Profile
     body.scrollTop = top;
   };
   paint();
-  say('Make Scout look just the way you like!');
+  say('Make OZONE Kids look just the way you like!');
 }
