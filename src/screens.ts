@@ -49,6 +49,8 @@ export interface ScreenHost {
   openWalks: () => void;
   /** "My photo spots" (spotScreens.ts). */
   openSpots: () => void;
+  /** Study plots (plotScreens.ts): absent for an explorer who has none and cannot make one. */
+  openPlots?: () => void;
   /** Opens the end-of-adventure tick check. */
   tickCheck: () => void;
   /** The explorers on this device and their map pictures, the active one first (the book's "Whose finds?"). */
@@ -257,7 +259,8 @@ export function openBook(host: ScreenHost): void {
   }
   body.append(...(several ? [whoChips] : []), chips, grid, h('div', { class: 'ask-row book-more' },
     h('button', { class: 'big-btn soft', onclick: () => host.openWalks() }, '👣 My paths'),
-    h('button', { class: 'big-btn soft', onclick: () => host.openSpots() }, '📷 Photo spots')));
+    h('button', { class: 'big-btn soft', onclick: () => host.openSpots() }, '📷 Photo spots'),
+    host.openPlots ? h('button', { class: 'big-btn soft', onclick: () => host.openPlots!() }, '🔬 Study plots') : null));
   // A Naturalist's and a Surveyor's finds are also a table (dataSheet.ts): their own, whoever's the book is showing.
   if (keepsFieldNotes(tierOf(host.profile.tier).id)) {
     body.append(h('button', { class: 'big-btn soft sheet-open', onclick: () => openDataSheet({ profile: host.profile, finds: host.finds, openFind: id => openFind(host, id) }) }, '📋 My data sheet'));

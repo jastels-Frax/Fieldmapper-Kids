@@ -62,3 +62,16 @@ test('rough places round a photo spot too', async () => {
   assert.deepEqual(fc.features[0].geometry.coordinates, [-63.574, 44.651]);
   assert.deepEqual(fc.features[1].geometry.coordinates[0][0], [-63.574, 44.651]);
 });
+
+test('study plots export as circles with what was found in them, rounded when rough', async () => {
+  const withPlot: Profile = { ...profile, plots: [{ id: 'pl1', name: 'Pond edge', lat: 44.651234, lon: -63.574321, radiusM: 25, createdAt: '2026-10-01T10:00:00Z' }] };
+  const files = await open(await buildExport([find], [withPlot], [], noMedia));
+  const fc = JSON.parse(strFromU8(files['study-plots.geojson']));
+  assert.equal(fc.features.length, 1);
+  assert.equal(fc.features[0].geometry.type, 'Polygon');
+  assert.deepEqual({ ...fc.features[0].properties, made: undefined }, { id: 'pl1', explorer: 'Sam', name: 'Pond edge', made: undefined, radius_m: 25, finds: 1, days_visited: 1, species: 0 });
+  assert.equal((await open(await buildExport([find], [profile], [], noMedia)))['study-plots.geojson'], undefined);
+  const rough = JSON.parse(strFromU8((await open(await buildExport([find], [withPlot], [], noMedia, [], { rough: true })))['study-plots.geojson']));
+  const lats = rough.features[0].geometry.coordinates[0].map((c: number[]) => c[1]);
+  assert.ok(Math.abs((Math.max(...lats) + Math.min(...lats)) / 2 - 44.651) < 1e-5);
+});

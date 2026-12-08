@@ -22,6 +22,11 @@ const PARTS: { emoji: string; title: string; lines: string[] }[] = [
     'They sit in a row above "I found something!".',
     'Tap one, take a photo, and it is saved where you are standing. Add more about it later in My Finds.',
   ] },
+  { emoji: '🔬', title: 'Study plots', lines: [
+    'For Naturalists and Surveyors. A study plot is a circle of ground you visit again and again.',
+    'Open 📖 My Finds, tap 🔬 Study plots, then ➕ New study plot. Give it a name, pick a size, and say where it is.',
+    'Every find you save inside the circle counts. Open the plot to see each visit, then and now.',
+  ] },
   { emoji: '📷', title: 'Photo spots', lines: [
     'Tap 📷 Photo on the map. Stand still, point your tablet at a view, and tap Take the picture.',
     'OZONE Kids reads the compass as you tap, so your map shows a camera dot with a wedge pointing the way you looked. Not right? Tap an arrow, or ? if you are not sure.',

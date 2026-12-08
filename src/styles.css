@@ -1379,3 +1379,18 @@ html .spot-place .chip { min-height: 40px; padding: 4px 12px; font-size: 15px; }
 .tour-card.tour-sheet { bottom: calc(8px + var(--safe-b)); }
 .tour-card.tour-sheet-top { top: calc(8px + var(--safe-t)); }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } .tour-card { animation: none; } }
+
+/* ── STUDY PLOTS (plotScreens.ts, mapView.setPlots) ───────────────────────── */
+.plot-marker { padding: 0; border: 0; background: none; cursor: pointer; z-index: 1; }
+.plot-label { display: inline-block; max-width: 160px; padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--ink);
+  border: var(--bw) solid var(--line); font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plot-visit { background: var(--card); border: max(1px, calc(var(--bw) - 1px)) solid var(--line); border-radius: var(--radius); padding: 8px; min-width: 0; margin-top: 10px; }
+.plot-visit-head { margin: 0 0 6px; font-size: 14px; overflow-wrap: break-word; }
+.plot-finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.plot-find { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; min-width: 0; }
+.plot-find-pic { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; display: grid; place-items: center; font-size: 34px; }
+.plot-find-name { font-size: 12px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plot-days { gap: 10px; }
+.plot-day { flex: 1 1 0; min-width: 0; }
+.plot-list .big-btn, .plot-new .big-btn { margin-top: 12px; }

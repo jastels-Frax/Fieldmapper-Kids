@@ -12,6 +12,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.3.0', date: '2026-12-08', title: 'Study plots',
+    notes: [
+      '🔬 Naturalists and Surveyors can make a study plot: a circle of ground to visit again and again. Find it under 📖 My Finds.',
+      '🔁 Open a plot to see two visits side by side. What is new? What was not found this time?',
+      '🏅 Three new badges for plot keepers.',
+    ],
+  },
+  {
     version: '3.2.1', date: '2026-12-08', title: 'More than one weather',
     notes: ['🌬️ Windy and raining? Field notes can now hold more than one kind of weather.'],
   },

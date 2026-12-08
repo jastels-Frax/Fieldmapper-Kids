@@ -6,6 +6,7 @@ import type { Map as MlMap, Marker, StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
 import type { Basemap, Find, PhotoSpot, Sketch } from './types.ts';
+import { plotRing, plotTitle, type StudyPlot } from './studyPlots.ts';
 import { newestShot, spotBearing, spotTitle } from './photoSpots.ts';
 import { iconPaths } from './icons.ts';
 import { categoryOf, findName } from './categories.ts';
@@ -18,7 +19,7 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 /** Esri World Imagery. Capped at z18: finer requests can fail, and MapLibre overzooms the last level. */
 const IMAGERY_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 /** Layers this app adds; a basemap switch never touches them. */
-const OWN_LAYERS = new Set(['sat', 'trail-line', 'walks-line', 'live-walk-line', 'picked-halo', 'sketch-fill', 'sketch-line', 'draft-fill', 'draft-line', 'draft-pts']);
+const OWN_LAYERS = new Set(['sat', 'trail-line', 'walks-line', 'live-walk-line', 'picked-halo', 'sketch-fill', 'sketch-line', 'draft-fill', 'draft-line', 'draft-pts', 'plot-fill', 'plot-line']);
 
 /** What the map draws with no network and nothing cached: grass. Finds still show. */
 const OFFLINE_STYLE: StyleSpecification = {
@@ -152,6 +153,12 @@ export class MapView {
     this.map.addSource('picked', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     this.map.addLayer({ id: 'picked-halo', type: 'line', source: 'picked', layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#ffffff', 'line-width': 15, 'line-opacity': 0.9, 'line-blur': 1 } }, 'walks-line');
+    // Study plots (studyPlots.ts): a teal dashed circle under everything else the explorer made.
+    this.map.addSource('plots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    this.map.addLayer({ id: 'plot-fill', type: 'fill', source: 'plots', paint: { 'fill-color': '#12758c', 'fill-opacity': 0.12 } }, 'trail-line');
+    this.map.addLayer({ id: 'plot-line', type: 'line', source: 'plots', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#0b5160', 'line-width': 3, 'line-dasharray': [2, 1.5] } }, 'trail-line');
+    this.setPlots(this.plots);
     // Drawings (saved sketches) and the shape being drawn or measured right now.
     this.map.addSource('sketches', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     this.map.addLayer({ id: 'sketch-fill', type: 'fill', source: 'sketches', filter: ['==', ['geometry-type'], 'Polygon'],
@@ -522,6 +529,36 @@ export class MapView {
     if (typeof bearing === 'number') el.style.setProperty('--brg', `${bearing}deg`);
     el.innerHTML = (typeof bearing === 'number' ? SPOT_WEDGE_SVG : '') + SPOT_DOT_SVG;
     return el;
+  }
+
+  private plots: StudyPlot[] = [];
+  private plotMarkers: Marker[] = [];
+  /** A tap on a study plot's label. */
+  onPlotTap: (id: string) => void = () => {};
+
+  /** Study plots: each circle, and its name on a label at the circle's top edge (the label takes the tap). */
+  setPlots(plots: StudyPlot[]): void {
+    this.plots = plots;
+    const src = this.map?.getSource('plots') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData({
+      type: 'FeatureCollection',
+      features: plots.map(p => ({ type: 'Feature' as const, properties: { id: p.id }, geometry: { type: 'Polygon' as const, coordinates: [plotRing(p)] } })),
+    });
+    this.plotMarkers.forEach(m => m.remove());
+    this.plotMarkers = plots.map((p, i) => {
+      const inner = document.createElement('span');
+      inner.className = 'plot-label';
+      inner.textContent = `🔬 ${plotTitle(p, i)}`;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'plot-marker';
+      el.setAttribute('aria-label', `${plotTitle(p, i)}: a study plot`);
+      el.append(inner);
+      el.addEventListener('click', e => { e.stopPropagation(); this.onPlotTap(p.id); });
+      const top = plotRing(p, 4)[0];
+      return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(top).addTo(this.map);
+    });
   }
 
   /** Forget every spot marker, so the next setSpots redraws them all. */

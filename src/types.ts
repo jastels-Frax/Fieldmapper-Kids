@@ -204,6 +204,8 @@ export interface Profile {
   quick?: QuickPref;
   /** Show every explorer's finds on this device on the map, not just theirs (Map card); absent = shown (2.10), false = just theirs. */
   mapEveryone?: boolean;
+  /** Their study plots (studyPlots.ts): circles of ground they come back to; absent = none. */
+  plots?: import('./studyPlots.ts').StudyPlot[];
   createdAt: string;
 }
 

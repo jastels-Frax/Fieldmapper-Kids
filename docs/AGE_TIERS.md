@@ -1,6 +1,6 @@
 # Age tiers: Sprout · Explorer · Naturalist · Surveyor
 
-**Status (3.0.0):** Phase 1 is built. Of Phase 2, the Sprout's three-screen capture and the first species drawings are built; of Phase 3, the measure tool, the field-notes questions and the data sheet (3.2.0). The teen tier, **Surveyor**, is recorded and chosen (§10). Everything else in phases 2–5 is planned. Scout grows with the child: the same app, the same finds, but what it asks,
+**Status (3.0.0):** Phase 1 is built. Of Phase 2, the Sprout's three-screen capture and the first species drawings are built; of Phase 3, the measure tool, the field-notes questions and the data sheet (3.2.0); of Phase 5, study plots and their badges (3.3.0). The teen tier, **Surveyor**, is recorded and chosen (§10). Everything else in phases 2–5 is planned. Scout grows with the child: the same app, the same finds, but what it asks,
 how it says it and which tools it offers change as they get older — the way a family of nature
 magazines moves a reader from pictures to field notes.
 
@@ -151,5 +151,7 @@ where it was, behaviour, an exact count, a measurement and how sure the name is;
 sortable table and a CSV they save themselves, with rough places. The wording is a first draft for the project
 owner to review (decision 4).
 
-**Still to come:** study plots and science
-badges (Phase 5), the field guide (Phase 4), then the Surveyor's own steps (§10).
+**Built in 3.3.0 (Phase 5):** study plots (a named circle, visits derived from the finds inside it, two visits side
+by side) and three plot badges, for the Naturalist and the Surveyor.
+
+**Still to come:** the field guide (Phase 4, set aside for now), then the Surveyor's own steps (§10).

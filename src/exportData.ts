@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
+import { normalizePlots, plotRing, plotStats } from './studyPlots.ts';
 import { FIELD_COLUMNS, fieldCells } from './fieldNotes.ts';
 import type { Find, FindMedia, PhotoSpot, Profile, Sketch, SpotMedia } from './types.ts';
 import { spotBearing, viewWedge } from './photoSpots.ts';
@@ -136,6 +137,20 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
     }
     files['photo-spots.geojson'] = strToU8(JSON.stringify({ type: 'FeatureCollection', features: spotFeatures }, null, 1));
   }
+  // Study plots: each explorer's circles, with what was found in them worked out from the finds (studyPlots.ts).
+  const plotFeatures = profiles.flatMap(p => normalizePlots(p.plots).map(plot => {
+    const mine = finds.filter(f => !f.profileId || f.profileId === p.id).map(f => ({
+      id: f.id, createdAt: f.createdAt, lat: f.lat, lon: f.lon, species: f.species && !f.species.own ? f.species.name : undefined,
+    }));
+    const st = plotStats(plot, mine);
+    return {
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [plotRing({ ...plot, lat: place(plot.lat), lon: place(plot.lon) })] },
+      properties: { id: plot.id, explorer: p.name || 'Explorer', name: plot.name, made: plot.createdAt, radius_m: plot.radiusM,
+        finds: st.finds, days_visited: st.visits, species: st.species },
+    };
+  }));
+  if (plotFeatures.length) files['study-plots.geojson'] = strToU8(JSON.stringify({ type: 'FeatureCollection', features: plotFeatures }, null, 1));
   files['finds.csv'] = strToU8(rows.map(r => r.map(csvCell).join(',')).join('\r\n'));
   files['README.txt'] = strToU8(
     `OZONE for Kids - finds by ${profiles.map(p => p.name || 'Explorer').join(', ') || 'Explorer'}\n` +
@@ -147,6 +162,7 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
     `drawings.geojson  lines and shapes drawn on the map with the Draw tool\n` +
     `photo-spots.geojson  photo spots: a point where the explorer stood (part=spot) and, where the way is known, a 15 m view wedge (part=view); bearings in degrees from north\n` +
     `photo-spots/   every picture taken at a photo spot, named by spot and date\n` +
+    `study-plots.geojson  study plots as circles, with how many finds, days visited and named species each holds\n` +
     `photos/, drawings/, voices/  the pictures and recordings, named as in the table\n` +
     `weather … sure_of_name  a Naturalist's field notes: temp_c in degrees Celsius, count_n an exact count, measure_cm in centimetres\n` +
     `species        names chosen from ACCDC species lists (via Fraxinus Field Mapper), a list a grown-up imported, or OZONE Kids'\n` +

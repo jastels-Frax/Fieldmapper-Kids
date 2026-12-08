@@ -47,6 +47,9 @@ import { setKeepAwake, wakeLockSupported } from './wakeLock.ts';
 import { compassWord, norm, smoothHeading } from './heading.ts';
 import { closeSpotTool, openSpotTool, spotToolOpen, type SpotToolHost, type TakeAgain } from './photoSpotTool.ts';
 import { openSpot, openSpots, type SpotHost } from './spotScreens.ts';
+import { openPlot, openPlots, type PlotHost } from './plotScreens.ts';
+import { normalizePlots, plotExtras, type StudyPlot } from './studyPlots.ts';
+import { keepsFieldNotes } from './fieldNotes.ts';
 import { addShot, newestShot, removeShot, repeatedSpots } from './photoSpots.ts';
 import { MAX_QUICK, quickFace, quickFor, quickKinds } from './quickFinds.ts';
 import { closeDrawTool, openDrawTool, type DrawHost, type DrawMode } from './drawTool.ts';
@@ -147,6 +150,8 @@ export class App {
     this.paintFinds();
     this.paintSketches();
     this.paintSpots();
+    this.map.onPlotTap = id => { closeShapeCard(); openPlot(this.plotHost(), id); };
+    this.paintPlots();
     if (!first) {
       const w = await welcome();
       const p = await saveProfile(w.profile);
@@ -498,6 +503,43 @@ export class App {
       longestWalkM: Math.max(0, ...done.map(w => walkLengthM(w.points))),
       photoSpots: this.spots.length,
       spotsRetaken: repeatedSpots(this.spots),
+      // The plot badges are listed for explorers who can make a plot, and for anyone who already has one.
+      science: this.canPlot() || this.plots().length > 0,
+      ...plotExtras(this.plots(), this.finds.map(f => ({ id: f.id, createdAt: f.createdAt, lat: f.lat, lon: f.lon }))),
+    };
+  }
+
+  /** The explorer's study plots (they live on the profile; studyPlots.ts). */
+  private plots(): StudyPlot[] {
+    return normalizePlots(this.profile.plots);
+  }
+
+  /** Study plots are a Naturalist's and a Surveyor's (docs/AGE_TIERS.md, Phase 5). */
+  private canPlot(): boolean {
+    return keepsFieldNotes(tierOf(this.profile.tier).id);
+  }
+
+  private paintPlots(): void {
+    this.map.setPlots(this.plots());
+  }
+
+  private plotHost(): PlotHost {
+    return {
+      profile: this.profile,
+      plots: () => this.plots(),
+      finds: () => this.finds,
+      save: async plots => {
+        const before = this.badgeExtras();
+        const p = await saveProfile({ ...this.profile, plots: plots.length ? plots : undefined });
+        this.profile = p;
+        this.profiles = this.profiles.map(x => (x.id === p.id ? p : x));
+        this.paintPlots();
+        this.announceBadges(before);
+      },
+      here: () => { const f = lastFix(); return f ? { lat: f.lat, lon: f.lon } : null; },
+      pickOnMap: start => pickOnMap(this.map, start, 'Move the map until the pin is on the middle of your plot. You can tap a spot too!'),
+      showOnMap: plot => this.map.flyTo(plot.lat, plot.lon),
+      openFind: id => openFind(this.screenHost(), id),
     };
   }
 
@@ -1058,6 +1100,7 @@ export class App {
     const before = this.finds.map(toBadgeFind);
     const huntsBefore = this.huntsDone();
     const challengesBefore = todaysChallenges(this.finds).done;
+    const extrasBefore = this.badgeExtras();
     const f = await saveFind(full);
     this.everyFind.unshift(f);
     this.finds.unshift(f);
@@ -1072,7 +1115,7 @@ export class App {
       news = { run: next, ticked: run.hunt.items.filter(i => huntItems.includes(i.id)), completed: next.status === 'done' };
     }
 
-    const earned = newlyEarned(before, this.finds.map(toBadgeFind), undefined, { ...this.badgeExtras(), huntsCompleted: huntsBefore }, this.badgeExtras());
+    const earned = newlyEarned(before, this.finds.map(toBadgeFind), undefined, { ...extrasBefore, huntsCompleted: huntsBefore }, this.badgeExtras());
     const { list, done } = todaysChallenges(this.finds);
     const newly = list.filter(c => done.has(c.id) && !challengesBefore.has(c.id));
     this.paintFinds();
@@ -1205,6 +1248,7 @@ export class App {
     this.paintFinds();
     this.paintSketches();
     this.paintSpots();
+    this.paintPlots();
     if (this.recBtn) this.drawWalks();
     this.paintStar();
     this.paintHunt();
@@ -1243,6 +1287,7 @@ export class App {
       tickCheck: () => this.openTickCheckScreen(),
       openWalks: () => openWalks(this.walkHost()),
       openSpots: () => openSpots(this.spotHost()),
+      openPlots: this.canPlot() || this.plots().length ? () => openPlots(this.plotHost()) : undefined,
     };
   }
 

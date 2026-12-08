@@ -18,6 +18,8 @@ export interface Badge {
   /** What to do to earn it, said to a child. */
   how: string;
   target: number;
+  /** A study-plot badge: listed only for an explorer who can make a plot (`BadgeExtras.science`). */
+  science?: boolean;
 }
 
 export interface BadgeProgress extends Badge {
@@ -48,6 +50,14 @@ export interface BadgeExtras {
   /** Photo spots: how many, and how many were taken again on another day (photoSpots.repeatedSpots). */
   photoSpots?: number;
   spotsRetaken?: number;
+  /**
+   * Study plots (studyPlots.plotExtras): plots with a find in them, and the most days and the most months any one
+   * plot has been visited. `science` lists the plot badges at all: they are for explorers who can make a plot.
+   */
+  science?: boolean;
+  plotsWithFinds?: number;
+  plotMostVisits?: number;
+  plotMostMonths?: number;
 }
 
 interface BadgeRule extends Badge {
@@ -120,6 +130,9 @@ const RULES: BadgeRule[] = [
   { id: 'thenNow', emoji: '🔁', title: 'Then and Now', how: 'Go back to a photo spot on another day and take it again.', target: 1, measure: (_f, _c, x) => x.spotsRetaken ?? 0 },
   { id: 'path1', emoji: '👣', title: 'Path Finder', how: 'Record a path of your walk.', target: 1, measure: (_f, _c, x) => x.walks ?? 0 },
   { id: 'path1k', emoji: '🥾', title: 'Trail Blazer', how: 'Record a path 1 kilometre long.', target: 1, measure: (_f, _c, x) => ((x.longestWalkM ?? 0) >= 1000 ? 1 : 0) },
+  { id: 'plot1', emoji: '🔬', title: 'Plot Keeper', how: 'Make a study plot and save a find inside it.', target: 1, science: true, measure: (_f, _c, x) => x.plotsWithFinds ?? 0 },
+  { id: 'plot3', emoji: '🔭', title: 'Back Again', how: 'Find things in one study plot on 3 different days.', target: 3, science: true, measure: (_f, _c, x) => x.plotMostVisits ?? 0 },
+  { id: 'plotSeasons', emoji: '🍂', title: 'Season Watcher', how: 'Find things in one study plot in 3 different months.', target: 3, science: true, measure: (_f, _c, x) => x.plotMostMonths ?? 0 },
   {
     id: 'far', emoji: '🚀', title: 'Far Explorer', how: 'Find things more than 1 kilometre apart.', target: 1,
     measure: f => (farthestApartM(f) >= 1000 ? 1 : 0),
@@ -139,7 +152,7 @@ export function farthestApartM(finds: BadgeFind[]): number {
 }
 
 export function badgeProgress(finds: BadgeFind[], clock: BadgeClock = LOCAL_CLOCK, extra: BadgeExtras = {}): BadgeProgress[] {
-  return RULES.map(({ measure, ...b }) => {
+  return RULES.filter(r => !r.science || extra.science).map(({ measure, ...b }) => {
     const value = Math.min(b.target, measure(finds, clock, extra));
     return { ...b, value, earned: value >= b.target };
   });

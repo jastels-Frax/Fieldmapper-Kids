@@ -11,7 +11,7 @@ import { lastFix } from './gps.ts';
  * null on Cancel. The point is the map's centre, so what is under the target
  * is exactly what is saved.
  */
-export function pickOnMap(view: MapView, start?: { lat: number; lon: number }): Promise<{ lat: number; lon: number } | null> {
+export function pickOnMap(view: MapView, start?: { lat: number; lon: number }, words = 'Move the map until the pin is on your find. You can tap a spot too!'): Promise<{ lat: number; lon: number } | null> {
   return new Promise(resolve => {
     const map = view.map;
     const before = { center: map.getCenter(), zoom: map.getZoom() };
@@ -33,7 +33,7 @@ export function pickOnMap(view: MapView, start?: { lat: number; lon: number }): 
     };
     const overlay = h('div', { class: 'picker' },
       h('div', { class: 'picker-target', 'aria-hidden': 'true' }, h('span', {}, '📍')),
-      h('div', { class: 'picker-bar top' }, h('p', {}, 'Move the map until the pin is on your find. You can tap a spot too!')),
+      h('div', { class: 'picker-bar top' }, h('p', {}, words)),
       h('div', { class: 'picker-bar bottom' },
         h('button', { class: 'big-btn soft', onclick: () => finish(false) }, '✖ Cancel'),
         h('button', { class: 'big-btn', onclick: () => { sounds.pick(); finish(true); } }, '✅ Put it here'),

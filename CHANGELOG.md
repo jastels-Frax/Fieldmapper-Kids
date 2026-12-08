@@ -5,6 +5,25 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.3.0 — 2026-12-08
+
+- **Study plots for the Naturalist and the Surveyor** (`studyPlots.ts`, pure, tested; `plotScreens.ts`; Phase 5 of
+  docs/AGE_TIERS.md). A plot is a circle of ground (Small 20 m, Medium 50 m or Big 100 m across) with a name, placed
+  where the explorer is or at a spot shown on the map; up to 12 per explorer. Field Mapper's counterpart is its
+  monitoring plot (`lib/plotGeometry.ts`); here it is a circle only, and **a visit is derived**: every day with a
+  find inside the circle. A plot holds no finds, so finds saved before it was made count, and deleting a plot
+  (behind the gate in "On my own" mode) deletes no finds.
+- Reached from 🔬 Study plots at the foot of My Finds. The plot page shows what it holds, any two visits side by
+  side ("Then" and "Now", starting with the first and the newest) with the named species that are new, in both, or
+  not found the second time, and every species seen there. Hoot the owl speaks for it.
+- On the map: a teal dashed circle, drawn round on the ground (`plotRing`), with a name label that opens the plot.
+- **Stored on the profile** (`Profile.plots`, absent = none): no `DB_VERSION` bump, and backups carry them.
+- **Three badges** — Plot Keeper, Back Again (one plot on 3 days), Season Watcher (one plot in 3 months) — listed
+  only for explorers who can make a plot or already have one (`Badge.science`, `BadgeExtras.science`), so nobody's
+  badge count changed.
+- Export writes `study-plots.geojson` (circles with finds, days visited and named species; centres rounded when
+  places are rough).
+
 ## 3.2.1 — 2026-12-08
 
 - **The weather in field notes is any number of kinds** (windy and raining): `FieldNotes.weather` is a list, picked
