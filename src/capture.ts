@@ -11,6 +11,7 @@ import { drawPad } from './drawPad.ts';
 import { voiceNotes } from './voice.ts';
 import { askGrownUp } from './gateView.ts';
 import { tierOf } from './tiers.ts';
+import { BEHAVIOURS, COUNT_MAX, MEASURES, MEASURE_MAX_CM, SETTINGS, SURE, TEMP_RANGE, WEATHER, fieldLines, keepsFieldNotes, normalizeFieldNotes, questionsFor, readNumber, type FieldNotes } from './fieldNotes.ts';
 import { accuracyWords, bestFix, fixProblem, steadiedFix, steadyNow, type Fix } from './gps.ts';
 
 /** How long the Where step looks for a position before saying it could not find one. */
@@ -40,7 +41,7 @@ export interface CaptureHost {
   pickOnMap: (start?: { lat: number; lon: number }) => Promise<{ lat: number; lon: number } | null>;
 }
 
-type Step = 'picture' | 'category' | 'sign' | 'species' | 'place' | 'describe' | 'where' | 'tell';
+type Step = 'picture' | 'category' | 'sign' | 'species' | 'place' | 'describe' | 'notes' | 'where' | 'tell';
 
 export const MAX_PICTURES = 12;
 
@@ -78,6 +79,8 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
   // change the place.
   const askWhere = editing || (!at && !(fix && accuracyWords(fix.accuracy).level !== 'fuzzy'));
   const sprout = !editing && tierOf(host.profile.tier).id === 'sprout';
+  // A Naturalist and a Surveyor keep field notes (fieldNotes.ts); a find that already has some keeps its question.
+  const fieldNotes = () => keepsFieldNotes(tierOf(host.profile.tier).id) || !!draft.field;
   let stepIdx = 0;
   let pad: ReturnType<typeof drawPad> | null = null;
   let huntPicks: Set<string> | null = null;
@@ -90,6 +93,7 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
     if (draft.category && hasPlaceStep(draft.category)) s.push('place');
     else if (draft.category && hasSpeciesStep(draft.category)) s.push('species');
     s.push('describe');
+    if (fieldNotes()) s.push('notes');
     if (askWhere) s.push('where');
     s.push('tell');
     return s;
@@ -244,6 +248,17 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
   const title = (text?: string, pose?: Expression) => {
     const line = stepLine(guide, current());
     return buddySays(guide, { text: text ?? line.text, pose: pose ?? line.pose });
+  };
+
+  /** One row of picture tiles where one can be chosen (tapping the chosen one clears it). */
+  const pickRow = <T extends string>(items: { id: T; emoji: string; label: string }[], get: () => T | undefined, set: (v: T | undefined) => void) => {
+    const row = h('div', { class: 'mini-choices tile-choices' });
+    const paint = () => row.replaceChildren(...items.map(it => h('button', {
+      class: `mini-choice ${get() === it.id ? 'on' : ''}`, 'aria-pressed': String(get() === it.id),
+      onclick: () => { const off = get() === it.id; set(off ? undefined : it.id); sounds.pick(); if (!off) say(it.label); paint(); },
+    }, h('span', { class: 'mini-emoji' }, it.emoji), it.label)));
+    paint();
+    return row;
   };
 
   const render: Record<Step, () => void> = {
@@ -652,20 +667,63 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
         });
         grid.append(b);
       }
-      const pickRow = <T extends string>(items: { id: T; emoji: string; label: string }[], get: () => T | undefined, set: (v: T | undefined) => void) => {
-        const row = h('div', { class: 'mini-choices tile-choices' });
-        const paint = () => row.replaceChildren(...items.map(it => h('button', {
-          class: `mini-choice ${get() === it.id ? 'on' : ''}`, 'aria-pressed': String(get() === it.id),
-          onclick: () => { const off = get() === it.id; set(off ? undefined : it.id); sounds.pick(); if (!off) say(it.label); paint(); },
-        }, h('span', { class: 'mini-emoji' }, it.emoji), it.label)));
-        paint();
-        return row;
-      };
       put(
         title(),
         h('h3', { class: 'describe-head' }, '🎨 Colours'), grid,
         h('h3', { class: 'describe-head' }, '📏 How big?'), pickRow(SIZES, () => draft.size, v => { draft.size = v; }),
         h('h3', { class: 'describe-head' }, '🔢 How many?'), pickRow(COUNTS, () => draft.count, v => { draft.count = v; }),
+        h('button', { class: 'big-btn', onclick: next }, nextLabel()),
+        saveNow(),
+      );
+    },
+
+    notes() {
+      // A Naturalist's field notes: one screen, every part optional, and only the questions that fit the find
+      // (questionsFor). What is typed is read when the screen is left; a box that is not a number is no answer.
+      const n: FieldNotes = { ...(draft.field ?? {}) };
+      const fits = questionsFor(draft.category, !!draft.species);
+      const num = (value: number | undefined, label: string, placeholder: string) =>
+        h('input', { class: 'text-in num-in', inputmode: 'decimal', autocomplete: 'off', 'aria-label': label, placeholder, maxlength: 8, value: value === undefined ? '' : String(value) }) as HTMLInputElement;
+      const temp = num(n.tempC, 'Temperature in degrees Celsius', 'e.g. 14');
+      const count = num(n.countN, 'How many, counted', 'e.g. 12');
+      const cm = num(n.measureCm, 'How big, in centimetres', 'e.g. 8.5');
+      // A box holding something that is not a number in range says so, since it will not be kept.
+      const unit = (box: HTMLInputElement, word: string, min: number, max: number, whole = false) => {
+        const says = h('span', {}, word);
+        const check = () => {
+          const bad = box.value.trim() !== '' && readNumber(box.value, min, max, whole) === undefined;
+          box.setAttribute('aria-invalid', String(bad));
+          says.textContent = bad ? (whole ? 'a whole number, please' : 'a number, please') : word;
+        };
+        box.addEventListener('input', check);
+        check();
+        return h('label', { class: 'num-row' }, box, says);
+      };
+      const doing = h('div', { class: 'mini-choices tile-choices' });
+      const paintDoing = () => doing.replaceChildren(...BEHAVIOURS.map(b => {
+        const on = !!n.behaviour?.includes(b.id);
+        return h('button', { class: `mini-choice ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => {
+          n.behaviour = on ? n.behaviour!.filter(x => x !== b.id) : [...(n.behaviour ?? []), b.id];
+          sounds.pick(); if (!on) say(b.label); paintDoing();
+        } }, h('span', { class: 'mini-emoji' }, b.emoji), b.label);
+      }));
+      paintDoing();
+      commit = () => {
+        n.tempC = readNumber(temp.value, TEMP_RANGE[0], TEMP_RANGE[1]);
+        n.countN = readNumber(count.value, 1, COUNT_MAX, true);
+        n.measureCm = readNumber(cm.value, 0.1, MEASURE_MAX_CM);
+        const kept = normalizeFieldNotes(n, draft.category, !!draft.species);
+        if (kept) draft.field = kept; else delete draft.field;
+      };
+      put(
+        title(),
+        h('h3', { class: 'describe-head' }, '🌤️ The weather'), pickRow(WEATHER, () => n.weather, v => { n.weather = v; }),
+        unit(temp, '°C', TEMP_RANGE[0], TEMP_RANGE[1]),
+        fits.setting && h('h3', { class: 'describe-head' }, '🧭 Where was it?'), fits.setting && pickRow(SETTINGS, () => n.setting, v => { n.setting = v; }),
+        fits.behaviour && h('h3', { class: 'describe-head' }, '👀 What was it doing?'), fits.behaviour && doing,
+        h('h3', { class: 'describe-head' }, '🔢 How many did you count?'), unit(count, 'counted', 1, COUNT_MAX, true),
+        h('h3', { class: 'describe-head' }, '📏 How big, with a ruler?'), unit(cm, 'cm', 0.1, MEASURE_MAX_CM), pickRow(MEASURES, () => n.measureOf ?? 'long', v => { n.measureOf = v ?? 'long'; }),
+        fits.sure && h('h3', { class: 'describe-head' }, '🔎 How sure are you of its name?'), fits.sure && pickRow(SURE, () => n.sure, v => { n.sure = v; }),
         h('button', { class: 'big-btn', onclick: next }, nextLabel()),
         saveNow(),
       );
@@ -840,6 +898,8 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
       : place.kind === 'map' ? { lat: place.lat, lon: place.lon, placeBy: 'map' }
       : place.kind === 'gps' && fix ? { lat: fix.lat, lon: fix.lon, accuracy: Math.round(fix.accuracy), placeBy: 'gps' }
       : {};
+    // Field notes follow the find: a kind or a name changed since they were written drops the answers that no longer fit.
+    const field = normalizeFieldNotes(draft.field, draft.category, !!draft.species);
     const find: FullFind = {
       id: existing?.id ?? uid(),
       profileId: existing?.profileId ?? host.profile.id,
@@ -849,6 +909,7 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
       ...(draft.category === 'sign' && draft.sign ? { sign: draft.sign } : {}),
       ...(draft.species ? { species: draft.species } : {}),
       ...(draft.habitat && hasPlaceStep(draft.category!) ? { habitat: draft.habitat } : {}),
+      ...(field ? { field } : {}),
       colours: draft.colours,
       size: draft.size,
       count: draft.count,
@@ -927,6 +988,7 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
         draft.category && hasPlaceStep(draft.category) ? row('place', '🏞️', 'What kind of place', draft.habitat?.name ?? 'Not said yet') : null,
         draft.category && (hasSpeciesStep(draft.category) || draft.species) ? row('species', '📚', 'Its name', draft.species?.name ?? 'Not named yet') : null,
         row('describe', '🎨', 'Colours, size and count', h('span', {}, colourDots, ` ${size ? `${size.emoji} ${size.label}` : ''} ${cnt ? `${cnt.emoji} ${cnt.label}` : ''}`)),
+        fieldNotes() ? row('notes', '📓', 'Field notes', fieldLines(normalizeFieldNotes(draft.field, draft.category, !!draft.species)).map(l => `${l.emoji} ${l.text}`).join(' · ') || 'None yet') : null,
         row('where', '📍', 'Where', where),
         row('tell', '💬', together ? 'Voice notes, name and note' : 'Voice notes and name', story),
       ),

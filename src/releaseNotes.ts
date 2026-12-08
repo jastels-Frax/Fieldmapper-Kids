@@ -12,6 +12,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.0', date: '2026-12-08', title: 'Field notes',
+    notes: [
+      '📓 Naturalists and Surveyors get a page of field notes: the weather, where it was, what it was doing, how many, how big.',
+      '📋 My data sheet shows your finds as a table. Tap a heading to sort, and save it for a spreadsheet.',
+    ],
+  },
+  {
     version: '3.1.0', date: '2026-12-08', title: 'Backups',
     notes: [
       '💾 Grown-ups can save a backup: one file with every explorer, find, photo and voice note.',

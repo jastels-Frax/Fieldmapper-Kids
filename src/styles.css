@@ -649,6 +649,22 @@ html[data-mode="explorer"] .choice-emoji { font-size: 60px; }
 .save-now { margin-top: 10px; }
 .describe-head { margin: 14px 0 8px; font-size: 18px; }
 .describe-head:first-of-type { margin-top: 4px; }
+/* The data sheet (dataSheetScreen.ts): a table wider than a phone, scrolled sideways inside its own box. */
+.sheet-scroll { overflow: auto; max-height: 62vh; border: var(--bw) solid var(--line); border-radius: var(--radius-sm); background: var(--card); margin: 10px 0; -webkit-overflow-scrolling: touch; }
+.sheet-table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+.sheet-table th { position: sticky; top: 0; background: var(--good-soft); padding: 0; text-align: left; white-space: nowrap; }
+.sheet-table td { padding: 10px 12px; border-top: 1px solid var(--muted-soft); white-space: nowrap; max-width: 15em; overflow: hidden; text-overflow: ellipsis; }
+.sheet-table tbody tr { cursor: pointer; }
+.sheet-table tbody tr:nth-child(even) td { background: var(--muted-soft); }
+.sheet-table tbody tr:focus-visible { outline: 4px solid var(--orange); outline-offset: -4px; }
+.sheet-sort { border: 0; background: none; font-weight: 800; padding: 12px; min-height: 44px; width: 100%; text-align: left; color: var(--ink); }
+.sheet-sort.on { color: var(--green-dark); }
+.sheet-open { margin-top: 10px; }
+/* A number a Naturalist types (field notes): a short box with its unit beside it. */
+.num-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: 800; }
+.num-row .num-in { width: 9em; max-width: 60%; }
+.num-row .num-in[aria-invalid="true"] { border-color: var(--danger); }
+.num-row .num-in[aria-invalid="true"] + span { color: var(--danger); }
 /* The describe step's colours: big enough for a small finger, with words that can be read. */
 .colour-grid.roomy { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 8px; }
 .colour-grid.roomy .colour { width: 72px; height: 72px; padding-bottom: 6px; }

@@ -1,6 +1,6 @@
 # Age tiers: Sprout · Explorer · Naturalist · Surveyor
 
-**Status (3.0.0):** Phase 1 is built. Of Phase 2, the Sprout's three-screen capture and the first species drawings are built; of Phase 3, the measure tool. The teen tier, **Surveyor**, is recorded and chosen (§10). Everything else in phases 2–5 is planned. Scout grows with the child: the same app, the same finds, but what it asks,
+**Status (3.0.0):** Phase 1 is built. Of Phase 2, the Sprout's three-screen capture and the first species drawings are built; of Phase 3, the measure tool, the field-notes questions and the data sheet (3.2.0). The teen tier, **Surveyor**, is recorded and chosen (§10). Everything else in phases 2–5 is planned. Scout grows with the child: the same app, the same finds, but what it asks,
 how it says it and which tools it offers change as they get older — the way a family of nature
 magazines moves a reader from pictures to field notes.
 
@@ -146,5 +146,10 @@ analysis toolbox, which stay in OZONE.
 **Backup and restore: built in 3.1.0** (`backup.ts`). A grown-up saves one file with everything in it and
 brings it back on any device; a restore only adds what is missing.
 
-**Still to come:** the Naturalist's field-notebook questions and data sheet (Phase 3), study plots and science
+**Field notes and the data sheet: built in 3.2.0** (`fieldNotes.ts`, `dataSheet.ts`): weather and temperature,
+where it was, behaviour, an exact count, a measurement and how sure the name is; the explorer's own finds as a
+sortable table and a CSV they save themselves, with rough places. The wording is a first draft for the project
+owner to review (decision 4).
+
+**Still to come:** study plots and science
 badges (Phase 5), the field guide (Phase 4), then the Surveyor's own steps (§10).

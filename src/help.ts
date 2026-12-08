@@ -48,6 +48,10 @@ const PARTS: { emoji: string; title: string; lines: string[] }[] = [
     'In My Finds, tap 👫 Everyone or an explorer to see whose finds you want.',
     "Pins too busy? 🗺️ Map ▸ On each pin chooses what they show: the picture, the kind, who found it, or any mix.",
   ] },
+  { emoji: '🔬', title: 'Naturalists and Surveyors', lines: [
+    'After "What does it look like?" comes a page of field notes: the weather, where it was, what it was doing, how many you counted, how big it was with a ruler, and how sure you are of its name. Skip any you like.',
+    '📋 My data sheet, at the foot of 📖 My Finds, shows your finds as a table. Tap a heading to sort. 📄 saves the table as a file for a spreadsheet.',
+  ] },
   { emoji: '🐻', title: 'Staying safe', lines: [
     'Stay where your grown-up can see you, and stay with a grown-up near water.',
     'Look at mushrooms, but never eat one. Look at scat, but never touch it.',

@@ -7,6 +7,9 @@ import { habitatNamed } from './habitats.ts';
 import { isFavourite } from './favourites.ts';
 import { bookFinds, observerOf } from './findModel.ts';
 import { askYesNo, blobUrl, h, openSheet, whenWords } from './ui.ts';
+import { fieldLines, keepsFieldNotes } from './fieldNotes.ts';
+import { openDataSheet } from './dataSheetScreen.ts';
+import { tierOf } from './tiers.ts';
 import { say } from './speech.ts';
 import { sounds } from './sound.ts';
 import { confetti } from './confetti.ts';
@@ -255,6 +258,10 @@ export function openBook(host: ScreenHost): void {
   body.append(...(several ? [whoChips] : []), chips, grid, h('div', { class: 'ask-row book-more' },
     h('button', { class: 'big-btn soft', onclick: () => host.openWalks() }, '👣 My paths'),
     h('button', { class: 'big-btn soft', onclick: () => host.openSpots() }, '📷 Photo spots')));
+  // A Naturalist's and a Surveyor's finds are also a table (dataSheet.ts): their own, whoever's the book is showing.
+  if (keepsFieldNotes(tierOf(host.profile.tier).id)) {
+    body.append(h('button', { class: 'big-btn soft sheet-open', onclick: () => openDataSheet({ profile: host.profile, finds: host.finds, openFind: id => openFind(host, id) }) }, '📋 My data sheet'));
+  }
   paint();
   // An edit or a delete made from a find opened here redraws the book behind it.
   const onChanged = () => (grid.isConnected ? paint() : window.removeEventListener(FINDS_CHANGED, onChanged));
@@ -333,6 +340,8 @@ export function openFind(host: ScreenHost, id: string, onChange?: () => void, ow
   if (size) facts.push(h('li', {}, `${size.emoji} ${size.label}`));
   const cnt = COUNTS.find(s => s.id === f.count);
   if (cnt) facts.push(h('li', {}, `${cnt.emoji} ${cnt.label}`));
+  // A Naturalist's field notes, whoever is looking at the find.
+  for (const l of fieldLines(f.field)) facts.push(h('li', {}, `${l.emoji} ${l.text}`));
   body.append(h('ul', { class: 'detail-facts' }, ...facts, loved));
   if (art) {
     const fig = h('span', { class: 'art-fig', 'aria-hidden': 'true' });

@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from 'fflate';
+import { FIELD_COLUMNS, fieldCells } from './fieldNotes.ts';
 import type { Find, FindMedia, PhotoSpot, Profile, Sketch, SpotMedia } from './types.ts';
 import { spotBearing, viewWedge } from './photoSpots.ts';
 import { categoryOf, fullName, groupOf } from './categories.ts';
@@ -45,7 +46,7 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
   const features = [];
   const who = new Map(profiles.map(p => [p.id, p.name || 'Explorer'] as const));
   const rows = [['id', 'explorer', 'when', 'changed', 'group', 'kind', 'sign', 'species', 'species_own_name', 'scientific_name', 'habitat', 'habitat_own_name',
-    'name', 'colours', 'size', 'count', 'latitude', 'longitude', 'accuracy_m', 'note', 'loved_by', 'pictures', 'voice']];
+    'name', 'colours', 'size', 'count', ...FIELD_COLUMNS, 'latitude', 'longitude', 'accuracy_m', 'note', 'loved_by', 'pictures', 'voice']];
   for (const [i, f] of finds.slice().reverse().entries()) {
     const n = String(i + 1).padStart(3, '0');
     const kind = fullName(categoryOf(f.category)).toLowerCase().replace(/[^a-z]+/g, '-');
@@ -68,6 +69,8 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
       group: groupOf(f.category)?.label ?? '', kind: fullName(categoryOf(f.category)), sign: f.sign ?? '', species: f.species?.name ?? '', species_own_name: !!f.species?.own, scientific_name: f.species?.scientific ?? '',
       habitat: f.habitat?.name ?? '', habitat_own_name: !!f.habitat?.own,
       name: f.nickname ?? '', colours: f.colours.join(';'), size: f.size ?? '', count: f.count ?? '',
+      // A Naturalist's field notes (fieldNotes.ts), blank where a find has none.
+      ...fieldCells(f.field),
       accuracy_m: f.accuracy ?? null, note: f.note ?? '',
       // Favourites are each explorer's own (favourites.ts): the explorers who love this find.
       loved_by: lovedBy(profiles, f.id).map(p => p.name || 'Explorer').join(';'), pictures: pictures.join(';'), voice,
@@ -79,7 +82,7 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
     });
     rows.push([f.id, props.explorer, f.createdAt, props.changed, props.group, props.kind, props.sign, props.species, props.species_own_name ? 'yes' : '', props.scientific_name,
       props.habitat, props.habitat_own_name ? 'yes' : '', props.name,
-      props.colours, props.size, props.count, placeText(f.lat), placeText(f.lon), String(f.accuracy ?? ''),
+      props.colours, props.size, props.count, ...FIELD_COLUMNS.map(c => props[c]), placeText(f.lat), placeText(f.lon), String(f.accuracy ?? ''),
       props.note, props.loved_by, props.pictures, voice]);
   }
   files['finds.geojson'] = strToU8(JSON.stringify({ type: 'FeatureCollection', features }, null, 1));
@@ -145,6 +148,7 @@ export async function buildExport(finds: Find[], profiles: Profile[], walks: Wal
     `photo-spots.geojson  photo spots: a point where the explorer stood (part=spot) and, where the way is known, a 15 m view wedge (part=view); bearings in degrees from north\n` +
     `photo-spots/   every picture taken at a photo spot, named by spot and date\n` +
     `photos/, drawings/, voices/  the pictures and recordings, named as in the table\n` +
+    `weather … sure_of_name  a Naturalist's field notes: temp_c in degrees Celsius, count_n an exact count, measure_cm in centimetres\n` +
     `species        names chosen from ACCDC species lists (via Fraxinus Field Mapper), a list a grown-up imported, or OZONE Kids'\n` +
     `               own built-in names (sea and shore animals, houseplants, zoo, pet and farm animals), compiled for OZONE for Kids\n`,
   );

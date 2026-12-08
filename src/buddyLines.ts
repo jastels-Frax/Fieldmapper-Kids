@@ -54,12 +54,13 @@ const STEP: Record<string, string> = {
   size: 'How big is it?',
   count: 'How many did you see?',
   describe: 'What does it look like? Tap what fits, or skip ahead.',
+  notes: 'Field notes! Write down what you noticed. Skip any you like.',
   where: 'Where did you find it?',
   tell: 'Tell me about it if you like, then save it!',
 };
 
 const STEP_POSES: Record<string, Expression> = {
-  picture: 'hello', category: 'think', sign: 'think', species: 'think', place: 'think', describe: 'point', colours: 'point', size: 'excited', count: 'think', where: 'point', tell: 'listen',
+  picture: 'hello', category: 'think', sign: 'think', species: 'think', place: 'think', describe: 'point', colours: 'point', size: 'excited', count: 'think', notes: 'listen', where: 'point', tell: 'listen',
 };
 
 export const STEP_LINES = STEP;

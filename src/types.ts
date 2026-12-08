@@ -164,6 +164,8 @@ export interface Find {
   favourite?: boolean;
   /** For a place (the Habitat group): what kind of place, from Scout's list (habitats.ts) or the explorer's own words. */
   habitat?: { name: string; own?: boolean };
+  /** A Naturalist's or Surveyor's field notes (fieldNotes.ts); absent = not asked or not answered. */
+  field?: import('./fieldNotes.ts').FieldNotes;
 }
 
 /** One explorer on this device. */

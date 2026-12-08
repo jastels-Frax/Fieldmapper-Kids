@@ -5,6 +5,26 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.2.0 — 2026-12-08
+
+- **Field notes for the Naturalist and the Surveyor** (`fieldNotes.ts`, pure, tested; Phase 3 of
+  docs/AGE_TIERS.md). One more screen in "I found something!", after "What does it look like?": the weather and
+  temperature, where it was (forest, field, wetland, pond or stream, sea shore, yard, town), what it was doing, an
+  exact count, a measurement in centimetres (long, tall or across) and how sure the explorer is of the name. Every
+  part is optional, and only the questions that fit are asked (`questionsFor`): behaviour of an animal but not of
+  its tracks, no "where was it" of a habitat find, "how sure" only once it has a name.
+- Stored as `Find.field`, **absent when not asked or not answered** (no `DB_VERSION` bump): a blank box is no
+  answer, never zero, and a box that is not a number in range says so and is not kept. A find whose kind or name
+  changes drops the answers that no longer fit. Younger tiers are not asked, but a find that has notes keeps its
+  row in Change it.
+- The notes show on the find's page, and travel in the export (eight columns in `finds.csv` and `finds.geojson`)
+  and in backups.
+- **📋 My data sheet** (`dataSheet.ts`, pure, tested; `dataSheetScreen.ts`), at the foot of My Finds for those two
+  tiers: the explorer's own finds as a table that sorts by any column (blank cells always last) and opens a find
+  from its row. **📄 Save my data sheet** writes a CSV of their own finds with no grown-up gate (decision 3 of the
+  plan), which is why its places are always rounded to about 100 m and it holds nobody else's finds. Coordinates
+  show in the table only in Together mode.
+
 ## 3.1.0 — 2026-12-08
 
 - **Backup and restore** (`backup.ts`, pure, tested; `backupScreens.ts`; `storage.dumpForBackup` /
