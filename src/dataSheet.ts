@@ -37,7 +37,7 @@ export function sheetRows(finds: Find[], exact: boolean): SheetRow[] {
       name: findName(f), kind: fullName(categoryOf(f.category)), scientific: f.species?.scientific ?? '',
       count: f.field?.countN !== undefined ? String(f.field.countN) : rough,
       size: f.field?.measureCm !== undefined ? measureWords(f.field.measureCm, f.field.measureOf) : (SIZES.find(s => s.id === f.size)?.label ?? ''),
-      weather: [field.weather, field.temp_c && `${field.temp_c} °C`].filter(Boolean).join(', '),
+      weather: [field.weather.replace(/;/g, ', '), field.temp_c && `${field.temp_c} °C`].filter(Boolean).join(', '),
       setting: field.setting, doing: field.behaviour.replace(/;/g, ', '), sure: field.sure_of_name,
       place: !placed ? '' : exact ? `${f.lat!.toFixed(5)}, ${f.lon!.toFixed(5)}` : 'On the map',
     };

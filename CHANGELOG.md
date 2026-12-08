@@ -5,6 +5,12 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.2.1 — 2026-12-08
+
+- **The weather in field notes is any number of kinds** (windy and raining): `FieldNotes.weather` is a list, picked
+  like "What was it doing?". A find saved by 3.2.0, which kept one word, is read as a list of one
+  (`normalizeFieldNotes`). The export's `weather` column joins them with `;`.
+
 ## 3.2.0 — 2026-12-08
 
 - **Field notes for the Naturalist and the Surveyor** (`fieldNotes.ts`, pure, tested; Phase 3 of

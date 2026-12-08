@@ -12,6 +12,10 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.1', date: '2026-12-08', title: 'More than one weather',
+    notes: ['🌬️ Windy and raining? Field notes can now hold more than one kind of weather.'],
+  },
+  {
     version: '3.2.0', date: '2026-12-08', title: 'Field notes',
     notes: [
       '📓 Naturalists and Surveyors get a page of field notes: the weather, where it was, what it was doing, how many, how big.',

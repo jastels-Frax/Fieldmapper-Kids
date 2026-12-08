@@ -16,7 +16,8 @@ export type SureId = 'sure' | 'think' | 'unsure';
 export type MeasureOf = 'long' | 'tall' | 'wide';
 
 export interface FieldNotes {
-  weather?: WeatherId;
+  /** The weather, any number of kinds at once (windy and raining). 3.2.0 kept one, as a word: read as a list of one. */
+  weather?: WeatherId[];
   /** Air temperature in °C, as the explorer read or felt it. */
   tempC?: number;
   /** The kind of place it was in (not asked of a habitat find, which is itself a place). */
@@ -104,7 +105,8 @@ export function normalizeFieldNotes(raw: unknown, category?: CategoryId, named =
   const r = raw as Record<string, unknown>;
   const fits = questionsFor(category, named);
   const out: FieldNotes = {};
-  const weather = idIn(r.weather, WEATHER); if (weather) out.weather = weather;
+  const said = Array.isArray(r.weather) ? r.weather : [r.weather];
+  const weather = WEATHER.map(w => w.id).filter(id => said.includes(id)); if (weather.length) out.weather = weather;
   const temp = numIn(r.tempC, TEMP_RANGE[0], TEMP_RANGE[1]); if (temp !== undefined) out.tempC = temp;
   const setting = idIn(r.setting, SETTINGS); if (setting && (fits.setting || !category)) out.setting = setting;
   const beh = Array.isArray(r.behaviour) ? BEHAVIOURS.map(b => b.id).filter(id => (r.behaviour as unknown[]).includes(id)) : [];
@@ -128,8 +130,8 @@ export function measureWords(cm: number, of: MeasureOf = 'long'): string {
 export function fieldLines(n: FieldNotes | undefined): { emoji: string; text: string }[] {
   if (!n) return [];
   const out: { emoji: string; text: string }[] = [];
-  const w = label(WEATHER, n.weather);
-  if (w || n.tempC !== undefined) out.push({ emoji: w?.emoji ?? '🌡️', text: [w?.label, n.tempC !== undefined ? `${n.tempC} °C` : ''].filter(Boolean).join(', ') });
+  const w = (n.weather ?? []).map(id => label(WEATHER, id)!);
+  if (w.length || n.tempC !== undefined) out.push({ emoji: w[0]?.emoji ?? '🌡️', text: [...w.map(x => x.label), n.tempC !== undefined ? `${n.tempC} °C` : ''].filter(Boolean).join(', ') });
   const s = label(SETTINGS, n.setting); if (s) out.push({ emoji: s.emoji, text: s.label });
   if (n.behaviour?.length) out.push({ emoji: '👀', text: n.behaviour.map(b => label(BEHAVIOURS, b)!.label).join(', ') });
   if (n.countN !== undefined) out.push({ emoji: '🔢', text: `${n.countN.toLocaleString('en')} counted` });
@@ -142,7 +144,7 @@ export function fieldLines(n: FieldNotes | undefined): { emoji: string; text: st
 export const FIELD_COLUMNS = ['weather', 'temp_c', 'setting', 'behaviour', 'count_n', 'measure_cm', 'measured', 'sure_of_name'] as const;
 export function fieldCells(n: FieldNotes | undefined): Record<(typeof FIELD_COLUMNS)[number], string> {
   return {
-    weather: label(WEATHER, n?.weather)?.label ?? '', temp_c: n?.tempC !== undefined ? String(n.tempC) : '',
+    weather: (n?.weather ?? []).map(id => label(WEATHER, id)!.label).join(';'), temp_c: n?.tempC !== undefined ? String(n.tempC) : '',
     setting: label(SETTINGS, n?.setting)?.label ?? '', behaviour: (n?.behaviour ?? []).map(b => label(BEHAVIOURS, b)!.label).join(';'),
     count_n: n?.countN !== undefined ? String(n.countN) : '', measure_cm: n?.measureCm !== undefined ? String(n.measureCm) : '',
     measured: n?.measureCm !== undefined ? (n.measureOf ?? 'long') : '', sure_of_name: label(SURE, n?.sure)?.label ?? '',

@@ -680,7 +680,7 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
     notes() {
       // A Naturalist's field notes: one screen, every part optional, and only the questions that fit the find
       // (questionsFor). What is typed is read when the screen is left; a box that is not a number is no answer.
-      const n: FieldNotes = { ...(draft.field ?? {}) };
+      const n: FieldNotes = { ...(normalizeFieldNotes(draft.field) ?? {}) };
       const fits = questionsFor(draft.category, !!draft.species);
       const num = (value: number | undefined, label: string, placeholder: string) =>
         h('input', { class: 'text-in num-in', inputmode: 'decimal', autocomplete: 'off', 'aria-label': label, placeholder, maxlength: 8, value: value === undefined ? '' : String(value) }) as HTMLInputElement;
@@ -699,15 +699,20 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
         check();
         return h('label', { class: 'num-row' }, box, says);
       };
-      const doing = h('div', { class: 'mini-choices tile-choices' });
-      const paintDoing = () => doing.replaceChildren(...BEHAVIOURS.map(b => {
-        const on = !!n.behaviour?.includes(b.id);
-        return h('button', { class: `mini-choice ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => {
-          n.behaviour = on ? n.behaviour!.filter(x => x !== b.id) : [...(n.behaviour ?? []), b.id];
-          sounds.pick(); if (!on) say(b.label); paintDoing();
-        } }, h('span', { class: 'mini-emoji' }, b.emoji), b.label);
-      }));
-      paintDoing();
+      /** A row of picture tiles where any number can be chosen (the weather, what it was doing). */
+      const pickMany = <T extends string>(items: { id: T; emoji: string; label: string }[], get: () => T[], set: (v: T[]) => void) => {
+        const row = h('div', { class: 'mini-choices tile-choices' });
+        const paint = () => row.replaceChildren(...items.map(it => {
+          const on = get().includes(it.id);
+          return h('button', { class: `mini-choice ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => {
+            set(on ? get().filter(x => x !== it.id) : [...get(), it.id]);
+            sounds.pick(); if (!on) say(it.label); paint();
+          } }, h('span', { class: 'mini-emoji' }, it.emoji), it.label);
+        }));
+        paint();
+        return row;
+      };
+      const doing = pickMany(BEHAVIOURS, () => n.behaviour ?? [], v => { n.behaviour = v; });
       commit = () => {
         n.tempC = readNumber(temp.value, TEMP_RANGE[0], TEMP_RANGE[1]);
         n.countN = readNumber(count.value, 1, COUNT_MAX, true);
@@ -717,7 +722,7 @@ export function startCapture(host: CaptureHost, existing?: FullFind, at?: { lat:
       };
       put(
         title(),
-        h('h3', { class: 'describe-head' }, '🌤️ The weather'), pickRow(WEATHER, () => n.weather, v => { n.weather = v; }),
+        h('h3', { class: 'describe-head' }, '🌤️ The weather'), pickMany(WEATHER, () => n.weather ?? [], v => { n.weather = v; }),
         unit(temp, '°C', TEMP_RANGE[0], TEMP_RANGE[1]),
         fits.setting && h('h3', { class: 'describe-head' }, '🧭 Where was it?'), fits.setting && pickRow(SETTINGS, () => n.setting, v => { n.setting = v; }),
         fits.behaviour && h('h3', { class: 'describe-head' }, '👀 What was it doing?'), fits.behaviour && doing,
