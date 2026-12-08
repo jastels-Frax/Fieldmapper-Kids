@@ -12,6 +12,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.1.0', date: '2026-12-08', title: 'Backups',
+    notes: [
+      '💾 Grown-ups can save a backup: one file with every explorer, find, photo and voice note.',
+      '📥 Bring a backup back on a new tablet or phone, from the grown-up corner or the very first screen.',
+    ],
+  },
+  {
     version: '3.0.0', date: '2026-12-08', title: 'Scout is now OZONE for Kids',
     notes: [
       '🌄 A new name: Scout is now OZONE for Kids. Everything you saved is still here.',

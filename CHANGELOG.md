@@ -5,6 +5,25 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.1.0 — 2026-12-08
+
+- **Backup and restore** (`backup.ts`, pure, tested; `backupScreens.ts`; `storage.dumpForBackup` /
+  `restoreFromBackup`). Until now the export was the only way out and nothing read it back, so a lost or
+  replaced tablet lost a child's book and badges. Grown-up corner ▸ Backup: **💾 Save a backup** writes
+  `ozone-kids-backup-<date>.zip`, a full copy of every store — explorers, finds and their pictures and voice notes,
+  drawings, photo spots, paths, trails, hunt runs, custom hunts, species lists and settings — with exact places,
+  and which tour steps each explorer has seen. Pictures go in as the bytes that were stored, never re-encoded.
+- **📥 Bring back a backup**, there and as "I have a backup to bring back" on the very first screen, so a new device
+  can skip setting up. It states whose backup it is, from when and what it holds before anything is written, then
+  **only adds**: a record whose key is already on the device is left exactly as it is, in one all-or-nothing
+  transaction, so a restore cannot change or remove anything. The app starts again afterwards; a backup with
+  nothing new says so and does not.
+- A file is refused in words when it is not a backup, is damaged, or was made under a newer database than this
+  build knows. Only the known stores are read, and only records that are objects with a key; a picture the file
+  does not hold is left out and counted, never invented.
+- A test holds `BACKUP_STORES` to the stores `storage.ts` creates, so a new store cannot be left out of backups.
+- The export file is now named `ozone-kids-finds-<date>.zip`.
+
 ## 3.0.0 — 2026-12-08
 
 - **Scout is now OZONE for Kids**, the children's edition of Fraxinus OZONE. The name changed everywhere a family

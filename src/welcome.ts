@@ -7,6 +7,7 @@ import { MODE_INFO, newProfile, tierPicker, welcomeForm } from './profiles.ts';
 import { TIERS, tierOf } from './tiers.ts';
 import { GUIDE_INFO, activeGuide, guideName } from './guides.ts';
 import { badgeSvg } from './logos.ts';
+import { restoreBackup } from './backupScreens.ts';
 
 /** The app's badge (our own constant SVG, the one kind of innerHTML this app allows). */
 function badge(): HTMLElement {
@@ -44,6 +45,8 @@ export function welcome(): Promise<{ profile: Profile; readAloud: boolean }> {
           return true;
         }),
         h('p', { class: 'hint' }, `Only the level is kept, never an age or a birthday. ${TIERS.length} levels; you can change it later on the explorer's card.`),
+        // A new or replaced device: bring everything back instead of starting again (the app restarts after it).
+        h('button', { class: 'text-btn', onclick: () => void restoreBackup() }, '📥 I have a backup to bring back'),
       );
       root.scrollTop = 0;
     };

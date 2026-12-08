@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS } from './types.ts';
 import { revive, toBytes, fromBytes, type StoredBytes } from './storedBytes.ts';
 import { holdsMedia, splitStoredFind, type StoredMedia } from './findSplit.ts';
 import { withRetry } from './dbRetry.ts';
+import { BACKUP_STORES, type Dump } from './backup.ts';
 
 export interface TrailDay {
   day: string;
@@ -28,7 +29,7 @@ const DB_NAME = 'FieldMapperKids';
  *    first profile, finds stamped with it) is `migrateToProfiles`, run by App,
  *    because it needs to know whether the device was ever set up.
  */
-const DB_VERSION = 6;
+export const DB_VERSION = 6;
 
 let conn: Promise<IDBPDatabase> | null = null;
 
@@ -492,4 +493,57 @@ export async function saveCustomHunt(h: Hunt): Promise<void> {
 
 export async function deleteCustomHunt(id: string): Promise<void> {
   await idb.delete('customHunts', id);
+}
+
+/** A copy of a stored value with any Blob left from before bytes (storedBytes.ts) read into bytes; one that can no longer be read is left out and counted. */
+async function bytesOnly(v: unknown, lost: { n: number }): Promise<unknown> {
+  if (v instanceof Blob) {
+    try { return await toBytes(v); } catch { lost.n++; return undefined; }
+  }
+  if (Array.isArray(v)) return (await Promise.all(v.map(x => bytesOnly(x, lost)))).filter(x => x !== undefined);
+  if (v && typeof v === 'object' && !(v instanceof ArrayBuffer) && !ArrayBuffer.isView(v)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) {
+      const y = await bytesOnly(x, lost);
+      if (y !== undefined) out[k] = y;
+    }
+    return out;
+  }
+  return v;
+}
+
+/**
+ * Everything the database holds, as stored, for a backup (backup.ts). Read store by store; nothing is written.
+ * `lost` counts pictures Safari can no longer read (a Blob stored before bytes): they cannot be backed up.
+ */
+export async function dumpForBackup(): Promise<{ dump: Dump; lost: number }> {
+  const dump: Dump = {};
+  const lost = { n: 0 };
+  for (const s of BACKUP_STORES) {
+    const raw = s.key === null ? [await idb.get(s.name, 'settings')].filter(x => x !== undefined) : await idb.getAll(s.name);
+    dump[s.name] = (await bytesOnly(raw, lost)) as unknown[];
+  }
+  return { dump, lost: lost.n };
+}
+
+/**
+ * Brings a backup back: ADDS every record whose key is not on this device and touches nothing that is, so a
+ * restore can never change or remove what an explorer has here. All or nothing (one transaction). Returns how many
+ * records each store gained.
+ */
+export async function restoreFromBackup(dump: Dump): Promise<Record<string, number>> {
+  const added: Record<string, number> = {};
+  await withDb(d => writeAll(d, BACKUP_STORES.map(s => s.name), async tx => {
+    for (const s of BACKUP_STORES) {
+      const store = tx.objectStore(s.name);
+      added[s.name] = 0;
+      for (const rec of dump[s.name] ?? []) {
+        const key = s.key === null ? 'settings' : (rec as Record<string, string>)[s.key];
+        if ((await store.getKey(key)) !== undefined) continue;
+        await (s.key === null ? store.put(rec, key) : store.put(rec));
+        added[s.name]++;
+      }
+    }
+  }));
+  return added;
 }

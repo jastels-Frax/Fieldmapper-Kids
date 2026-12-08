@@ -143,5 +143,8 @@ analysis toolbox, which stay in OZONE.
 
 ## 11. Next, outside the tiers
 
-**Backup and restore.** Export exists; nothing reads a backup back, so a lost or replaced tablet loses a child's
-book and badges. Planned: a restore from the export zip, offline, behind the grown-up gate, with no account.
+**Backup and restore: built in 3.1.0** (`backup.ts`). A grown-up saves one file with everything in it and
+brings it back on any device; a restore only adds what is missing.
+
+**Still to come:** the Naturalist's field-notebook questions and data sheet (Phase 3), study plots and science
+badges (Phase 5), the field guide (Phase 4), then the Surveyor's own steps (§10).

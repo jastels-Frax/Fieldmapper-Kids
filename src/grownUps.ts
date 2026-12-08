@@ -4,6 +4,7 @@ import { openWhatsNew } from './launch.ts';
 import type { Find, GuideId, Profile, Settings } from './types.ts';
 import { askYesNo, h, openSheet, toast, uid } from './ui.ts';
 import { buildExport, saveFile } from './exportData.ts';
+import { restoreBackup, saveBackup } from './backupScreens.ts';
 import { tickHowTo } from './tickScreen.ts';
 import { profileFace, openProfileEditor, newProfile, type ProfileHost } from './profiles.ts';
 import { GUIDE_INFO, guideName } from './guides.ts';
@@ -167,7 +168,7 @@ export function openGrownUps(host: GrownUpHost): void {
     exportBtn.textContent = '📦 Packing…';
     try {
       const blob = await buildExport(host.allFinds(), host.profiles.profiles(), host.allWalks(), getFindMedia, host.allSketches(), { rough, spots: { list: host.allSpots(), media: getSpotMedia } });
-      await saveFile(blob, `scout-finds-${new Date().toISOString().slice(0, 10)}.zip`);
+      await saveFile(blob, `ozone-kids-finds-${new Date().toISOString().slice(0, 10)}.zip`);
     } catch {
       toast('Saving the file did not work.');
     } finally {
@@ -175,6 +176,21 @@ export function openGrownUps(host: GrownUpHost): void {
       exportBtn.textContent = '📦 Save all finds as a file';
     }
   });
+  // A backup: the full copy, for a new device or a lost one (backup.ts). The file above is for other tools.
+  const backupBtn = h('button', { class: 'big-btn soft' }, '💾 Save a backup');
+  backupBtn.addEventListener('click', async () => {
+    backupBtn.setAttribute('disabled', '');
+    backupBtn.textContent = '💾 Packing…';
+    try {
+      await saveBackup();
+    } catch {
+      toast('Saving the backup did not work.');
+    } finally {
+      backupBtn.removeAttribute('disabled');
+      backupBtn.textContent = '💾 Save a backup';
+    }
+  });
+  const restoreBtn = h('button', { class: 'big-btn soft', onclick: () => void restoreBackup() }, '📥 Bring back a backup');
   const wipe = h('button', { class: 'text-btn danger' }, '🗑️ Delete every find, path, drawing and photo spot on this device');
   wipe.addEventListener('click', async () => {
     if (!finds.length && !host.allSpots().length && !host.allSketches().length && !host.allWalks().length) return;
@@ -210,7 +226,13 @@ export function openGrownUps(host: GrownUpHost): void {
     h('button', { class: 'big-btn soft', onclick: () => speciesFile.click() }, '📥 Import a species list'),
     speciesFile,
     h('h2', { class: 'section-title' }, 'Finds'),
-    storage, exportNote, roughRow, exportBtn, wipe,
+    storage, exportNote, roughRow, exportBtn,
+    h('h2', { class: 'section-title' }, 'Backup'),
+    h('p', { class: 'hint' }, 'A backup is a full copy of everything OZONE Kids keeps on this device: every explorer, find, photo, voice note, drawing, path and photo spot, with exact places. Use it to move to a new tablet or phone, or to get everything back if this one is lost. Keep the file somewhere private.'),
+    backupBtn,
+    h('p', { class: 'hint' }, 'Bringing a backup back only adds what is missing from this device. Nothing here is changed or removed.'),
+    restoreBtn,
+    wipe,
     h('h2', { class: 'section-title' }, 'Privacy'),
     h('p', { class: 'hint' },
       'Everything stays on this device: explorers, finds, photos, voices, location, walks and recorded paths. There is no account and OZONE Kids uploads nothing. ' +

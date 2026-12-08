@@ -60,6 +60,7 @@ const PARTS: { emoji: string; title: string; lines: string[] }[] = [
     'The map pictures come from the internet: the map services see roughly where the map is looking (around the explorer when the map follows them), as any web map does.',
     'Reading aloud uses the voices built into this device. OZONE Kids never uses an internet voice unless a grown-up picks one.',
     'The 🔒 grown-up corner has the settings, the explorers, reading aloud, species lists, saving all finds to a file, and deleting.',
+    'Save a backup there now and then: 💾 Save a backup makes one file with everything in it, and 📥 Bring back a backup puts it on a new tablet or phone.',
     'OZONE Kids works offline once it has been opened online. The map shows the places already looked at with a signal.',
     'On an iPhone or iPad, add OZONE Kids to the Home Screen so its data is kept.',
     'Together mode shows exact places and relaxes the locks: use it when you are beside the explorer.',
