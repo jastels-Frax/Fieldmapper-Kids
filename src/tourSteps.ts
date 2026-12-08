@@ -56,6 +56,8 @@ export const TOUR: TourStep[] = [
     title: "Today's challenges", body: 'Psst, I am Bandit! Every day I hide three challenges up here. They tick themselves when you save a find that fits.' },
   { id: 'hunts', rev: 1, speaker: 'fox', target: '.hunts-btn', ifMissing: 'centre',
     title: 'Scavenger hunts', body: 'I am Fern! In 🔎 Hunts, pick a hunt and find everything on the list to win a trophy.' },
+  { id: 'plots', rev: 1, speaker: 'owl', target: '.plots-btn',
+    title: 'Study plots', body: 'Hoo! 🔬 Plots is for a circle of ground you visit again and again. Save finds inside it and see what changes.' },
   { id: 'safety', rev: 1, speaker: 'bear', target: '.done-btn', ifMissing: 'centre',
     title: 'Staying safe', body: 'I am Bramble, the safety ranger. Stay where your grown-up can see you. When you are done, tap 🏠 Done and we will check for ticks.' },
   { id: 'grownups', rev: 1, speaker: 'bear', target: '.lock',

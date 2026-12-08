@@ -24,7 +24,7 @@ const PARTS: { emoji: string; title: string; lines: string[] }[] = [
   ] },
   { emoji: '🔬', title: 'Study plots', lines: [
     'For Naturalists and Surveyors. A study plot is a circle of ground you visit again and again.',
-    'Open 📖 My Finds, tap 🔬 Study plots, then ➕ New study plot. Give it a name, pick a size, and say where it is.',
+    'Tap 🔬 Plots on the map (or 🔬 Study plots in 📖 My Finds), then ➕ New study plot. Give it a name, pick a size, and say where it is.',
     'Every find you save inside the circle counts. Open the plot to see each visit, then and now.',
   ] },
   { emoji: '📷', title: 'Photo spots', lines: [
@@ -39,7 +39,7 @@ const PARTS: { emoji: string; title: string; lines: string[] }[] = [
     'A path shows where you really walked, so it can be named but not changed.',
   ] },
   { emoji: '🗺️', title: 'The map buttons', lines: [
-    ...TOOLS.map(t => `${t.emoji} ${t.word}: ${t.what}.`),
+    ...TOOLS.map(t => `${t.emoji} ${t.word}: ${t.what}${t.id === 'plots' ? ' (Naturalists and Surveyors)' : ''}.`),
     'Choose your buttons in 🔧 My buttons: the two beside "I found something!" (📖 My Finds and 📷 Photo to start) and the ones down the side, in your order.',
     'Put a button beside "I found something!" and the one there swaps places with it, so no button is lost.',
     'The arrow at the top folds the side buttons away.',

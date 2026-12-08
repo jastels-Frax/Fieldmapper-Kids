@@ -5,6 +5,16 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.4.0 — 2026-12-08
+
+- **🔬 Plots is a map button** (`railTools.TOOLS`), chosen and ordered in My buttons like the others and opening
+  the study plot list. It is on the default rail of the two older tiers: a Naturalist's gains it (nine buttons),
+  and **a Surveyor's has it in place of 🔎 Hunts**, which a Surveyor can still switch on in My buttons. An explorer
+  who already chose their own buttons keeps them and can add Plots there.
+- The button is offered only to those tiers and to anyone who already has a plot (`toolOffered`): for everyone
+  else it is neither drawn nor listed in My buttons. 🔬 Study plots stays at the foot of My Finds.
+- A tour step by Hoot for the button, shown only where the button is on the map.
+
 ## 3.3.0 — 2026-12-08
 
 - **Study plots for the Naturalist and the Surveyor** (`studyPlots.ts`, pure, tested; `plotScreens.ts`; Phase 5 of

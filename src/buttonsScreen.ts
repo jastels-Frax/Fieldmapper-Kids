@@ -20,7 +20,7 @@ const SIDE = ['left', 'right'] as const;
  * on, then the kinds they pick (up to MAX_QUICK) or, picking none, the kinds they find most. No grown-up needed:
  * nothing here changes data or safety.
  */
-export function openMyButtons(profile: Profile, save: (p: Profile) => Promise<Profile>, mostFound: () => CategoryId[] = () => ['bird']): void {
+export function openMyButtons(profile: Profile, save: (p: Profile) => Promise<Profile>, mostFound: () => CategoryId[] = () => ['bird'], offered: (id: ToolId) => boolean = () => true): void {
   const { body } = openSheet({ title: 'My buttons', emoji: '🔧', className: 'look' });
   const tier = tierOf(profile.tier);
   /** The bar place being changed (0 left, 1 right), whose choices show under the bar. */
@@ -118,7 +118,7 @@ export function openMyButtons(profile: Profile, save: (p: Profile) => Promise<Pr
     const i = editing;
     part.push(
       h('p', { class: 'hint' }, `Which button goes on the ${SIDE[i]}? The one there now swaps places with it.`),
-      h('div', { class: 'mini-choices bar-choices' }, ...TOOLS.map(t => {
+      h('div', { class: 'mini-choices bar-choices' }, ...TOOLS.filter(t => offered(t.id)).map(t => {
         const isOn = bar[i] === t.id;
         return h('button', {
           class: `mini-choice ${isOn ? 'on' : ''}`, 'aria-pressed': String(isOn),
@@ -136,8 +136,8 @@ export function openMyButtons(profile: Profile, save: (p: Profile) => Promise<Pr
 
   const paint = () => {
     const bar = barFor(profile.bar);
-    const on = railFor(profile, tier.id);
-    const off = TOOLS.map(t => t.id).filter(id => !on.includes(id) && !bar.includes(id));
+    const on = railFor(profile, tier.id).filter(offered);
+    const off = TOOLS.map(t => t.id).filter(id => offered(id) && !on.includes(id) && !bar.includes(id));
     const chosen = !!(profile.rail || profile.tools || profile.bar);
     body.replaceChildren(
       buddySays(profile.guide, { text: 'Pick the buttons for your map. Use the arrows to put them in order!', pose: 'point' }),

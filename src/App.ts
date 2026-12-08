@@ -55,7 +55,7 @@ import { MAX_QUICK, quickFace, quickFor, quickKinds } from './quickFinds.ts';
 import { closeDrawTool, openDrawTool, type DrawHost, type DrawMode } from './drawTool.ts';
 import { closeShapeCard, openShapeCard } from './shapeCard.ts';
 import { SHAPE_TAP_PX, metresPerPixel, pickShape } from './mapShapes.ts';
-import { TOOLS, barFor, railFor, toolOf, type RailTool, type ToolId } from './railTools.ts';
+import { TOOLS, barFor, railFor, toolOf, toolOffered, type RailTool, type ToolId } from './railTools.ts';
 import { categoryOf } from './categories.ts';
 import { mapFinds, observerOf } from './findModel.ts';
 import { favouriteFinds, isFavourite, lovedBy, migrateFavourites, toggleFavourite } from './favourites.ts';
@@ -170,7 +170,7 @@ export class App {
         openFinds: () => openBook(this.screenHost()),
         openBadges: () => openBadges(this.screenHost()),
         openLook: () => openLook(this.profile, p => this.profileHost().save(p)),
-        openButtons: () => openMyButtons(this.profile, p => this.profileHost().save(p), () => quickKinds(this.finds, MAX_QUICK)),
+        openButtons: () => openMyButtons(this.profile, p => this.profileHost().save(p), () => quickKinds(this.finds, MAX_QUICK), id => this.toolOffered(id)),
         openHelp: () => openHelp(this.profile.guide),
         openGrownUps: () => void this.openGrownUpCorner(),
       });
@@ -519,6 +519,11 @@ export class App {
     return keepsFieldNotes(tierOf(this.profile.tier).id);
   }
 
+  /** Whether a map button is this explorer's to have (railTools.toolOffered). */
+  private toolOffered(id: ToolId): boolean {
+    return toolOffered(id, tierOf(this.profile.tier).id, this.plots().length > 0);
+  }
+
   private paintPlots(): void {
     this.map.setPlots(this.plots());
   }
@@ -598,6 +603,7 @@ export class App {
       measure: () => this.toggleDraw('measure'),
       path: () => void this.toggleRecording(),
       hunts: () => this.openHuntsScreen(),
+      plots: () => openPlots(this.plotHost()),
       finds: () => openBook(this.screenHost()),
       badges: () => openBadges(this.screenHost()),
       done: () => void this.endAdventure(),
@@ -702,7 +708,7 @@ export class App {
    */
   private paintRail(): void {
     if (!this.railBody) return;
-    const allowed = (id: ToolId) => id !== 'path' || this.settings.pathRecording || this.recorder.recording;
+    const allowed = (id: ToolId) => this.toolOffered(id) && (id !== 'path' || this.settings.pathRecording || this.recorder.recording);
     const bar = barFor(this.profile.bar);
     const ids = railFor(this.profile, tierOf(this.profile.tier).id).filter(allowed);
     for (const id of ids) seatTool(this.toolBtns.get(id)!, toolOf(id), false);
@@ -1323,7 +1329,7 @@ export class App {
       openCrew: () => openCrew(this.screenHost()),
       toggleMode: () => this.toggleMode(),
       openLook: () => openLook(this.profile, p => this.profileHost().save(p)),
-      openButtons: () => openMyButtons(this.profile, p => this.profileHost().save(p), () => quickKinds(this.finds, MAX_QUICK)),
+      openButtons: () => openMyButtons(this.profile, p => this.profileHost().save(p), () => quickKinds(this.finds, MAX_QUICK), id => this.toolOffered(id)),
       openHelp: () => openHelp(this.profile.guide),
     };
   }

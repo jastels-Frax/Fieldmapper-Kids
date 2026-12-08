@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_BAR, barFor, placeInBar, railFor, railFromOld, moveTool, toggleTool, TIER_TOOLS, TOOLS, type ToolId } from '../src/railTools.ts';
+import { toolOffered } from '../src/railTools.ts';
 
 test('no choice: the tier default, and every default is a real tool', () => {
   assert.deepEqual(railFor({}, 'sprout'), TIER_TOOLS.sprout);
@@ -71,4 +72,18 @@ test('move and toggle', () => {
 
 test('every button has a word short enough for the rail', () => {
   for (const t of TOOLS) assert.ok((t.short ?? t.word).length <= 7, `${t.id}: "${t.short ?? t.word}" is too long for the rail`);
+});
+
+test('Plots is on the older tiers\' rails, in place of Hunts for a Surveyor, and offered to nobody else without a plot', () => {
+  assert.ok(TIER_TOOLS.naturalist.includes('plots') && TIER_TOOLS.naturalist.includes('hunts'));
+  assert.ok(TIER_TOOLS.surveyor.includes('plots') && !TIER_TOOLS.surveyor.includes('hunts'));
+  assert.equal(TIER_TOOLS.surveyor.length, 8);
+  for (const t of ['sprout', 'explorer'] as const) {
+    assert.ok(!TIER_TOOLS[t].includes('plots'));
+    assert.equal(toolOffered('plots', t), false);
+    assert.equal(toolOffered('plots', t, true), true, 'a plot keeps its button');
+    assert.equal(toolOffered('hunts', t), true);
+  }
+  assert.equal(toolOffered('plots', 'naturalist'), true);
+  assert.equal(toolOffered('hunts', 'surveyor'), true, 'a Surveyor can still add Hunts');
 });

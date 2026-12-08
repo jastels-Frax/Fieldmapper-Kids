@@ -7,7 +7,7 @@ import type { TierId } from './tiers.ts';
  * Sprout's is short, a Naturalist's has the measuring tools). Any button can go in either place, never both; both
  * are chosen in "My buttons". Pure.
  */
-export type ToolId = 'me' | 'map' | 'photo' | 'draw' | 'measure' | 'path' | 'hunts' | 'finds' | 'badges' | 'done';
+export type ToolId = 'me' | 'map' | 'photo' | 'draw' | 'measure' | 'path' | 'hunts' | 'plots' | 'finds' | 'badges' | 'done';
 
 export interface RailTool {
   id: ToolId;
@@ -28,6 +28,7 @@ export const TOOLS: RailTool[] = [
   { id: 'measure', emoji: '📏', word: 'Measure', what: 'How far is it? How big is it?' },
   { id: 'path', emoji: '👣', word: 'Path', what: 'Record the path I walk' },
   { id: 'hunts', emoji: '🔎', word: 'Hunts', what: 'Scavenger hunts' },
+  { id: 'plots', emoji: '🔬', word: 'Plots', what: 'Study plots: a circle of ground I visit again and again, to see what changes' },
   { id: 'finds', emoji: '📖', word: 'My Finds', short: 'Finds', what: 'My sticker book, with every find I have saved' },
   { id: 'badges', emoji: '🏅', word: 'Badges', what: 'The badges I have earned, and the ones still to get' },
   { id: 'done', emoji: '🏠', word: 'Done', what: 'Done exploring: the tick check' },
@@ -40,9 +41,22 @@ export const DEFAULT_BAR: readonly [ToolId, ToolId] = ['finds', 'photo'];
 export const TIER_TOOLS: Record<TierId, ToolId[]> = {
   sprout: ['me', 'badges', 'draw', 'hunts', 'done'],
   explorer: ['me', 'map', 'badges', 'draw', 'path', 'hunts', 'done'],
-  naturalist: ['me', 'map', 'badges', 'draw', 'measure', 'path', 'hunts', 'done'],
-  surveyor: ['me', 'map', 'badges', 'draw', 'measure', 'path', 'hunts', 'done'],
+  naturalist: ['me', 'map', 'badges', 'draw', 'measure', 'plots', 'path', 'hunts', 'done'],
+  // A teenager's rail has 🔬 Plots where 🔎 Hunts was (3.4): hunts are still theirs to add in My buttons.
+  surveyor: ['me', 'map', 'badges', 'draw', 'measure', 'plots', 'path', 'done'],
 };
+
+/** The tiers that can make a study plot (the same two that keep field notes: fieldNotes.keepsFieldNotes). */
+const PLOT_TIERS: readonly TierId[] = ['naturalist', 'surveyor'];
+
+/**
+ * Whether a button is this explorer's to have at all: 🔬 Plots is for the tiers that can make a study plot, and for
+ * anyone who already has one (so a plot never loses its button). Every other button is everyone's. A button that
+ * is not offered is neither drawn on the map nor listed in My buttons, whatever their stored rail says.
+ */
+export function toolOffered(id: ToolId, tier: TierId, hasPlots = false): boolean {
+  return id !== 'plots' || hasPlots || PLOT_TIERS.includes(tier);
+}
 
 /** An explorer's button choices, as their profile stores them. */
 export interface ButtonPrefs {

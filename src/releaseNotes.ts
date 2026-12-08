@@ -12,6 +12,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.0', date: '2026-12-08', title: 'A Plots button',
+    notes: [
+      '🔬 Naturalists and Surveyors get a Plots button on the map for their study plots.',
+      '🔎 A Surveyor\'s map starts without Hunts. Want it back? Add it in 🔧 My buttons.',
+    ],
+  },
+  {
     version: '3.3.0', date: '2026-12-08', title: 'Study plots',
     notes: [
       '🔬 Naturalists and Surveyors can make a study plot: a circle of ground to visit again and again. Find it under 📖 My Finds.',

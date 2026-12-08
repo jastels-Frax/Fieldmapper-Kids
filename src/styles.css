@@ -1216,12 +1216,12 @@ html .map-avatar-pick .mode-card strong { font-size: 15px; }
 .launch-version { margin: 4px auto 0; font-size: 14px; }
 .release h3 { margin: 10px 0 0; }
 
-/* Seven or eight buttons on a phone: a little smaller, so all of them fit (the body scrolls past that). */
+/* Seven to nine buttons on a phone: a little smaller, so all of them fit (the body scrolls past that). */
 @media (max-height: 820px) {
-  .side-body:is([data-count="7"], [data-count="8"]) { gap: 4px; }
-  .side-body:is([data-count="7"], [data-count="8"]) .rail-btn { width: 54px; height: 46px; }
-  .side-body:is([data-count="7"], [data-count="8"]) .rail-btn .rail-emoji { font-size: 20px; }
-  .side-body:is([data-count="7"], [data-count="8"]) .rail-btn .rail-word { font-size: 10px; margin-top: 1px; }
+  .side-body:is([data-count="7"], [data-count="8"], [data-count="9"]) { gap: 4px; }
+  .side-body:is([data-count="7"], [data-count="8"], [data-count="9"]) .rail-btn { width: 54px; height: 46px; }
+  .side-body:is([data-count="7"], [data-count="8"], [data-count="9"]) .rail-btn .rail-emoji { font-size: 20px; }
+  .side-body:is([data-count="7"], [data-count="8"], [data-count="9"]) .rail-btn .rail-word { font-size: 10px; margin-top: 1px; }
 }
 
 /* No text past its own box: a long word in a narrow button (a big text size, wide letters) breaks onto a new line. */
@@ -1277,7 +1277,7 @@ body:has(.sheet) .toast { top: auto; bottom: calc(20px + var(--safe-b)); }
 @media (max-height: 500px) and (orientation: landscape) {
   .side-btns { flex-direction: row-reverse; align-items: flex-start; top: calc(70px + var(--safe-t)); }
   .side-body { flex-direction: row; max-height: none; max-width: calc(100vw - 110px); overflow-x: auto; overflow-y: hidden; padding: 2px 4px 4px; }
-  .side-body .rail-btn, .side-body:is([data-count="7"], [data-count="8"]) .rail-btn { width: 56px; height: 50px; }
+  .side-body .rail-btn, .side-body:is([data-count="7"], [data-count="8"], [data-count="9"]) .rail-btn { width: 56px; height: 50px; }
   .side-body .rail-btn .rail-emoji { font-size: 21px; }
   .side-body .rail-btn .rail-word { font-size: 10px; margin-top: 1px; }
   .rail-toggle svg { transform: rotate(90deg); }
