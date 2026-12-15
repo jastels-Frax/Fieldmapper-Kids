@@ -12,6 +12,10 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.1', date: '2026-12-15', title: 'More rare finds',
+    notes: ['🌟 A few more species count as rare finds: ones Canada\'s wildlife experts say are at risk.'],
+  },
+  {
     version: '3.4.0', date: '2026-12-08', title: 'A Plots button',
     notes: [
       '🔬 Naturalists and Surveyors get a Plots button on the map for their study plots.',

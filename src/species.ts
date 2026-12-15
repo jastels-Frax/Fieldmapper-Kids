@@ -18,6 +18,8 @@ export interface Species {
   p?: string;
   /** Status under Canada's Species at Risk Act (Field Mapper's `nprotSar`): E, T, SC. */
   f?: string;
+  /** COSEWIC's assessment (Field Mapper's `nprot`): E, T, SC, NAR, DD. */
+  a?: string;
   /** Not native here. */
   x?: boolean;
   /** The province its ranks are for, set when the list is loaded (speciesStore.ts); never stored in a list file. */
@@ -248,9 +250,10 @@ export function parseFieldMapperList(json: unknown): Species[] | string {
     const rank = typeof rec.srank === 'string' ? rec.srank : typeof rec.r === 'string' ? rec.r : undefined;
     const prov = typeof rec.sprot === 'string' ? rec.sprot : typeof rec.p === 'string' ? rec.p : undefined;
     const sara = typeof rec.nprotSar === 'string' ? rec.nprotSar : typeof rec.f === 'string' ? rec.f : undefined;
+    const cosewic = typeof rec.nprot === 'string' ? rec.nprot : typeof rec.a === 'string' ? rec.a : undefined;
     const x = rec.noteRank === 'Exotic' || rec.x === true;
     out.push({ n: n.slice(0, 120), t: t.slice(0, 40), ...(s ? { s: s.slice(0, 120) } : {}), ...(c ? { c } : {}), ...(rank ? { r: rank.slice(0, 40) } : {}),
-      ...(prov ? { p: prov.slice(0, 40) } : {}), ...(sara ? { f: sara.slice(0, 10) } : {}), ...(x ? { x: true } : {}) });
+      ...(prov ? { p: prov.slice(0, 40) } : {}), ...(sara ? { f: sara.slice(0, 10) } : {}), ...(cosewic ? { a: cosewic.slice(0, 10) } : {}), ...(x ? { x: true } : {}) });
   }
   return out.length ? out : 'No species with a name and a taxon were found in that file.';
 }

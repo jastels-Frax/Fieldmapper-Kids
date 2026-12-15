@@ -1,47 +1,79 @@
 import type { SpeciesStatus } from './types.ts';
 
 /**
- * Is a species rare? A find named as one gets the big celebration (screens.ts `celebrate`). Two lists decide it, the
- * ones Fraxinus's own surveys report against:
- *   - SOCI, a species of conservation interest: Field Mapper's `inventory/inventorySurvey.isSoCI`, ported unchanged —
- *     a provincial S-rank of S3 or rarer (S1, S2, S3; a range or a seasonal part after it counts by its first part:
- *     S3S4, S2?B, S1B,S4N), or a listing under the province's Endangered Species Act;
- *   - SARA: any status under Canada's Species at Risk Act (endangered, threatened, special concern, extirpated).
- * The statuses come from ACCDC through Field Mapper's species lists, and are kept on the find when the species is
- * picked (`SpeciesPick.status`), the way Field Mapper keeps a species record by value on an observation. Pure.
+ * Is a species rare? A find named as one gets the big celebration (screens.ts `celebrate`). The rule is Field
+ * Mapper's: `inventory/conservationStatus.consStatusOf`, which its `inventoryCore.isSoCI`, its inventory report and
+ * its map's species-at-risk ring all use. Keep the two in step. A species is rare when ANY of these says so:
+ *   - a provincial S-rank of S3 or rarer (S1, S2, S3; a range or a seasonal part after it counts by its first part:
+ *     S3S4, S2?B, S1B,S4N);
+ *   - a listing under the province's own act (Endangered, Threatened, Vulnerable, Special Concern, Extirpated,
+ *     Extinct; Not at Risk and Data Deficient are not listings);
+ *   - any status under Canada's Species at Risk Act (endangered, threatened, special concern, extirpated);
+ *   - a COSEWIC assessment that it is at risk (the national committee's finding, which comes before a SARA listing).
+ * A status given population by population (`E,SC`) counts when any part does. The statuses come from ACCDC through
+ * Field Mapper's species lists, and are kept on the find when the species is picked (`SpeciesPick.status`), the way
+ * Field Mapper keeps a species record by value on an observation. Pure.
  */
 
-/** Field Mapper's `isSoCI`, unchanged: an S1–S3 rank, or Endangered / Threatened / Vulnerable / Extirpated under the province's Act. */
-export function isSoCI(rank?: string, provincial?: string): boolean {
-  return /^S[123]($|[^0-9])/.test(rank || '') ||
-    /^(Endangered|Threatened|Vulnerable|Extirpated)$/i.test(provincial || '');
+const SARA_LISTED = /^(E|T|SC|X|XT|Endangered|Threatened|Special Concern|Extirpated)$/i;
+const PROVINCIAL_LISTED = /^(Endangered|Threatened|Vulnerable|Special Concern|Extirpated|Extinct)$/i;
+const COSEWIC_AT_RISK = /^(E|T|SC|X|XT|Endangered|Threatened|Special Concern|Extirpated|Extinct)$/i;
+const RARE_RANK = /^S[123]($|[^0-9])/;
+
+/** The parts of a status (`E,SC` → E and SC), trimmed. */
+function parts(v?: string): string[] {
+  return (v ?? '').split(/[,;/]/).map(p => p.trim()).filter(Boolean);
+}
+
+/** The first part of a status that a pattern accepts. */
+function firstOf(v: string | undefined, re: RegExp): string | undefined {
+  return parts(v).find(p => re.test(p));
+}
+
+/** Field Mapper's `isSoCI` (via `consStatusOf`): rank, provincial listing, SARA or COSEWIC, as above. */
+export function isSoCI(rank?: string, provincial?: string, sara?: string, cosewic?: string): boolean {
+  return RARE_RANK.test(rank || '') || !!firstOf(provincial, PROVINCIAL_LISTED) || !!firstOf(sara, SARA_LISTED) ||
+    !!firstOf(cosewic, COSEWIC_AT_RISK);
+}
+
+/** A national status code (SARA or COSEWIC) in words: endangered, threatened… */
+function nationalWords(code: string): string {
+  switch (code.toUpperCase()) {
+    case 'E': case 'ENDANGERED': return 'endangered';
+    case 'T': case 'THREATENED': return 'threatened';
+    case 'SC': case 'SPECIAL CONCERN': return 'of special concern';
+    case 'EXTINCT': return 'extinct: gone for good';
+    default: return 'extirpated: gone from the wild in Canada';
+  }
 }
 
 /** A Species at Risk Act status in words, or undefined when there is none (Not at Risk and Data Deficient are none). */
 export function saraWords(code?: string): string | undefined {
-  switch ((code ?? '').split(',')[0].trim().toUpperCase()) {
-    case 'E': return 'endangered';
-    case 'T': return 'threatened';
-    case 'SC': return 'of special concern';
-    case 'X': case 'XT': return 'extirpated: gone from the wild in Canada';
-    default: return undefined;
-  }
+  const c = firstOf(code, SARA_LISTED);
+  return c ? nationalWords(c) : undefined;
+}
+
+/** A COSEWIC assessment in words, or undefined when it does not say at risk (Not at Risk, Data Deficient, Candidate). */
+export function cosewicWords(code?: string): string | undefined {
+  const c = firstOf(code, COSEWIC_AT_RISK);
+  return c ? nationalWords(c) : undefined;
 }
 
 /** Is a picked species rare? A name the explorer typed themselves carries no status, so never is. */
 export function isRare(s?: SpeciesStatus): boolean {
-  return !!s && (isSoCI(s.rank, s.prov) || !!saraWords(s.sara));
+  return !!s && isSoCI(s.rank, s.prov, s.sara, s.cosewic);
 }
 
 /** What a list species carries into a pick: its statuses, or undefined when it has none. */
-export function statusOf(sp: { r?: string; p?: string; f?: string; w?: string }): SpeciesStatus | undefined {
+export function statusOf(sp: { r?: string; p?: string; f?: string; a?: string; w?: string }): SpeciesStatus | undefined {
   const s: SpeciesStatus = {
     ...(sp.r ? { rank: sp.r } : {}),
     ...(sp.p ? { prov: sp.p } : {}),
     ...(sp.f ? { sara: sp.f } : {}),
+    ...(sp.a ? { cosewic: sp.a } : {}),
     ...(sp.w ? { where: sp.w } : {}),
   };
-  return s.rank || s.prov || s.sara ? s : undefined;
+  return s.rank || s.prov || s.sara || s.cosewic ? s : undefined;
 }
 
 /**
@@ -70,12 +102,18 @@ export function rareLines(s: SpeciesStatus): string[] {
     else if (digit === 2) lines.push(`Rare in ${where}: only a few places have it.`);
     else lines.push(`Uncommon in ${where}: not many places have it.`);
   }
-  if (/^(Endangered|Threatened|Vulnerable|Extirpated)$/i.test(s.prov ?? '')) {
-    const word = s.prov!.toLowerCase();
-    lines.push(`${Where}'s list of species at risk says it is ${word === 'extirpated' ? `extirpated: thought to be gone from ${where}` : word}.`);
+  const prov = firstOf(s.prov, PROVINCIAL_LISTED)?.toLowerCase();
+  if (prov) {
+    const word = prov === 'extirpated' ? `extirpated: thought to be gone from ${where}`
+      : prov === 'extinct' ? 'extinct: gone for good'
+      : prov === 'special concern' ? 'of special concern' : prov;
+    lines.push(`${Where}'s list of species at risk says it is ${word}.`);
   }
   const sara = saraWords(s.sara);
   if (sara) lines.push(`Canada's list of species at risk says it is ${sara}.`);
+  // COSEWIC's finding is said only where SARA says nothing: two lines saying the same thing is one too many.
+  const cosewic = sara ? undefined : cosewicWords(s.cosewic);
+  if (cosewic) lines.push(`Canada's wildlife experts say it is ${cosewic}.`);
   return lines;
 }
 

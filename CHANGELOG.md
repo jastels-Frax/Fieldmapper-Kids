@@ -5,6 +5,21 @@ releases in words for the family (shown as "What's new" on the opening screen), 
 holds the three together. **Every release bumps `package.json`, adds an entry here and one in `releaseNotes.ts`.**
 Versions before 2.0.0 were numbered when 2.0 started tracking them, from the git history.
 
+## 3.4.1 — 2026-12-15
+
+- **The rare-find rule is Field Mapper's again** (`rarity.ts`), after Field Mapper widened its own
+  (`inventory/conservationStatus.consStatusOf`, which its inventory report and its map's species-at-risk ring now
+  share). A species is rare when its S-rank is S1–S3, OR the province's act lists it (now also Special Concern, NB's
+  category, and Extinct; Not at Risk and Data Deficient are not listings), OR it has any SARA status, OR **COSEWIC
+  assessed it as at risk** (E, T, SC, X, XT). A status given per population (`E,SC`) counts when any part does
+  (`saraWords` read only the first part).
+- The species list carries COSEWIC's assessment as `a` (Field Mapper's `nprot`; `ns.json` regenerated from Field
+  Mapper f500af6, records otherwise unchanged and in the same order), and an imported Field Mapper file's `nprot` is
+  kept too. A pick keeps it as `SpeciesStatus.cosewic`. In Nova Scotia this makes 13 more species rare (among them
+  the three migratory bats, Snowy Owl, Cusk and Porbeagle Shark); none stops being rare.
+- The celebration's words say "Canada's wildlife experts say it is …" for a COSEWIC finding, only where SARA says
+  nothing. Finds saved before this keep the statuses they were saved with, so their rarity is unchanged.
+
 ## 3.4.0 — 2026-12-08
 
 - **🔬 Plots is a map button** (`railTools.TOOLS`), chosen and ordered in My buttons like the others and opening

@@ -1,17 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RARE_CARE, isRare, isSoCI, rareLines, saraWords, statusOf } from '../src/rarity.ts';
+import { RARE_CARE, cosewicWords, isRare, isSoCI, rareLines, saraWords, statusOf } from '../src/rarity.ts';
 import type { Species } from '../src/species.ts';
 
 const ns = JSON.parse(readFileSync(new URL('../public/species/ns.json', import.meta.url), 'utf8')) as { region: string; species: Species[] };
 const named = (n: string) => ns.species.find(s => s.n === n)!;
 
-test('SOCI is Field Mapper\'s rule: S3 or rarer by the first part of the rank, or a provincial listing', () => {
+test('SOCI is Field Mapper\'s rule (consStatusOf): S3 or rarer by the first part of the rank, or a provincial listing', () => {
   for (const r of ['S1', 'S2', 'S3', 'S3?', 'S2S3', 'S3S4', 'S1B', 'S2?B,S3M', 'S1B,S4N', 'S3B,S5M']) assert.equal(isSoCI(r), true, r);
   for (const r of ['S4', 'S5', 'S4S5', 'SNA', 'SU', 'SH', 'SX', 'S4M,S3N', '', undefined]) assert.equal(isSoCI(r), false, String(r));
   for (const p of ['Endangered', 'Threatened', 'Vulnerable', 'Extirpated', 'endangered']) assert.equal(isSoCI('S5', p), true, p);
-  assert.equal(isSoCI('S5', 'Extinct'), false, 'Field Mapper does not count Extinct');
+  for (const p of ['Special Concern', 'Extinct']) assert.equal(isSoCI('S5', p), true, p);
+  for (const p of ['Not at Risk', 'Data Deficient', '8 accidental']) assert.equal(isSoCI('S5', p), false, p);
 });
 
 test('SARA: any listing counts, Not at Risk and Data Deficient do not', () => {
@@ -24,6 +25,17 @@ test('SARA: any listing counts, Not at Risk and Data Deficient do not', () => {
   assert.equal(isRare({ rank: 'S5', sara: 'NAR' }), false);
   assert.equal(isRare({ rank: 'S4' }), false);
   assert.equal(isRare(undefined), false);
+  assert.equal(saraWords('NAR,SC'), 'of special concern', 'any part counts');
+});
+
+test('COSEWIC: an at-risk assessment makes a species rare; Not at Risk, Data Deficient and Candidate do not', () => {
+  for (const c of ['E', 'T', 'SC', 'X', 'XT', 'E,SC']) assert.equal(isRare({ rank: 'S5', cosewic: c }), true, c);
+  for (const c of ['NAR', 'DD', 'Candidate']) assert.equal(isRare({ rank: 'S5', cosewic: c }), false, c);
+  assert.equal(cosewicWords('T'), 'threatened');
+  assert.deepEqual(rareLines({ rank: 'S5', cosewic: 'E' }), ["Canada's wildlife experts say it is endangered."]);
+  // SARA already says it: COSEWIC is not said twice.
+  assert.deepEqual(rareLines({ rank: 'S5', sara: 'T', cosewic: 'T' }), ["Canada's list of species at risk says it is threatened."]);
+  assert.deepEqual(statusOf({ a: 'SC' }), { cosewic: 'SC' });
 });
 
 test('a pick carries what the list says, and nothing when it says nothing', () => {

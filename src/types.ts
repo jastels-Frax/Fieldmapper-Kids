@@ -122,6 +122,8 @@ export interface SpeciesStatus {
   prov?: string;
   /** Status under Canada's Species at Risk Act: E, T, SC, X. */
   sara?: string;
+  /** COSEWIC's assessment (the national committee that decides which species are at risk): E, T, SC, NAR… */
+  cosewic?: string;
   /** The province the rank is for ("Nova Scotia"); absent for a list a grown-up imported. */
   where?: string;
 }
